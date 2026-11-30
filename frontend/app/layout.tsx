@@ -10,6 +10,7 @@ import { ClientLayout } from "@/components/layout/client-layout";
 import { TasksProvider } from "@/hooks/use-tasks-context";
 import { FlejetProvider } from "@/hooks/use-flejet";
 import { ThemeProvider } from "@/components/theme-provider";
+import { HelpDeckWidget } from "@/components/helpdeck-widget";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -57,6 +58,7 @@ export default function RootLayout({
                   <ClientLayout>{children}</ClientLayout>
                 </FlejetProvider>
               </TasksProvider>
+              <HelpDeckWidget />
             </AuthProvider>
           </ThemeProvider>
         </Suspense>

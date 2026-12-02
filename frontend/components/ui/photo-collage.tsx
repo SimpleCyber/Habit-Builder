@@ -63,6 +63,7 @@ function CollageImage({ src, alt, className, onClick }: CollageImageProps) {
 interface PhotoCollageProps {
   photos: string[];
   compact?: boolean;
+  enableLightbox?: boolean;
   className?: string;
 }
 
@@ -75,6 +76,7 @@ interface PhotoCollageProps {
 export function PhotoCollage({
   photos,
   compact = false,
+  enableLightbox = true,
   className,
 }: PhotoCollageProps) {
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
@@ -82,10 +84,12 @@ export function PhotoCollage({
 
   if (items.length === 0) return null;
 
-  const openLightbox = (e: React.MouseEvent, src: string) => {
-    e.stopPropagation();
-    setLightboxSrc(src);
-  };
+  const openLightbox = enableLightbox
+    ? (e: React.MouseEvent, src: string) => {
+        e.stopPropagation();
+        setLightboxSrc(src);
+      }
+    : undefined;
 
   return (
     <>
@@ -101,7 +105,7 @@ export function PhotoCollage({
             src={items[0]}
             alt="Post attachment"
             className={compact ? "h-36 w-full" : "h-64 sm:h-80 w-full"}
-            onClick={(e) => openLightbox(e, items[0])}
+            onClick={openLightbox ? (e) => openLightbox(e, items[0]) : undefined}
           />
         </div>
       )}
@@ -120,7 +124,7 @@ export function PhotoCollage({
               src={src}
               alt={`Attachment ${idx + 1}`}
               className="w-full h-full"
-              onClick={(e) => openLightbox(e, src)}
+              onClick={openLightbox ? (e) => openLightbox(e, src) : undefined}
             />
           ))}
         </div>
@@ -139,21 +143,21 @@ export function PhotoCollage({
             src={items[0]}
             alt="Attachment 1"
             className="col-span-2 row-span-2 w-full h-full"
-            onClick={(e) => openLightbox(e, items[0])}
+            onClick={openLightbox ? (e) => openLightbox(e, items[0]) : undefined}
           />
           {/* Small top-right slot */}
           <CollageImage
             src={items[1]}
             alt="Attachment 2"
             className="col-span-1 row-span-1 w-full h-full"
-            onClick={(e) => openLightbox(e, items[1])}
+            onClick={openLightbox ? (e) => openLightbox(e, items[1]) : undefined}
           />
           {/* Small bottom-right slot */}
           <CollageImage
             src={items[2]}
             alt="Attachment 3"
             className="col-span-1 row-span-1 w-full h-full"
-            onClick={(e) => openLightbox(e, items[2])}
+            onClick={openLightbox ? (e) => openLightbox(e, items[2]) : undefined}
           />
         </div>
       )}

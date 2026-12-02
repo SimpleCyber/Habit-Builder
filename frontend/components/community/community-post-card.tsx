@@ -208,7 +208,7 @@ export function CommunityPostCard({
       {/* Header Row: Avatar + Author + Follow Button */}
       <div className="flex items-center gap-3">
         <div
-          className="flex-shrink-0 cursor-pointer z-10"
+          className="flex-shrink-0 cursor-pointer"
           onClick={(e) => {
             e.stopPropagation();
             if (post.username) {
@@ -270,7 +270,10 @@ export function CommunityPostCard({
         {/* Image Attachment(s) */}
         {getEntryPhotos(post.update).length > 0 && (
           <div className="mt-3">
-            <PhotoCollage photos={getEntryPhotos(post.update)} />
+            <PhotoCollage
+              photos={getEntryPhotos(post.update)}
+              enableLightbox={singleView}
+            />
           </div>
         )}
 

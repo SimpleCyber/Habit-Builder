@@ -377,35 +377,126 @@ export function TaskDetailView({
   };
 
   return (
-    <div className="flex flex-col min-h-[100dvh] bg-background">
-      <div className="hidden lg:block max-w-2xl mx-auto w-full px-6 pt-2">
-        <Header />
-      </div>
-
-      <div className="lg:hidden flex items-center gap-4 px-6 py-4 border-b border-border sticky top-0 bg-background/80 backdrop-blur-xl z-30">
-        <button
-          onClick={onClose}
-          className="p-2 -ml-2 rounded-full hover:bg-muted transition-colors active:scale-90 text-foreground"
-        >
-          <X className="w-6 h-6" />
-        </button>
-        <h2 className="text-xl font-bold truncate flex-1">{task.title}</h2>
-        {onEdit && (
+    <div
+      className={
+        embedded
+          ? "flex flex-col bg-background"
+          : "flex flex-col min-h-[100dvh] bg-background"
+      }
+    >
+      {/* Mobile / Tablet Sticky Header */}
+      {!embedded && (
+        <div className="lg:hidden flex items-center gap-3 px-4 sm:px-6 py-4 border-b border-border sticky top-0 bg-background/80 backdrop-blur-xl z-30">
           <button
-            onClick={onEdit}
-            className="p-2 rounded-full hover:bg-muted transition-colors active:scale-90 text-foreground"
+            onClick={showHistory ? () => setShowHistory(false) : onClose}
+            className="p-2 -ml-2 rounded-full hover:bg-muted transition-colors active:scale-90 text-foreground"
+            title={showHistory ? "Back to activity" : "Close"}
           >
-            <Settings className="w-6 h-6" />
+            <X className="w-6 h-6" />
           </button>
-        )}
-      </div>
-
-      <div className="flex-1 overflow-y-auto px-6 py-4 lg:py-6 pb-24 lg:pb-10 space-y-6 max-w-2xl mx-auto w-full">
-        <div className="mb-5">
-          <TaskCard task={task} history={localHistory} readOnly />
+          <h2 className="text-xl font-bold truncate flex-1">
+            {showHistory ? `${task.title} · History` : task.title}
+          </h2>
+          <button
+            type="button"
+            onClick={() => setShowHistory(!showHistory)}
+            className={`p-2 rounded-full transition-colors active:scale-90 ${
+              showHistory
+                ? "bg-primary/10 text-primary"
+                : "hover:bg-muted text-foreground"
+            }`}
+            title={showHistory ? "Close History" : "View History"}
+          >
+            <History className="w-5 h-5" />
+          </button>
+          {onEdit && !showHistory && (
+            <button
+              onClick={onEdit}
+              className="p-2 rounded-full hover:bg-muted transition-colors active:scale-90 text-foreground"
+              title="Edit Habit"
+            >
+              <Settings className="w-5 h-5" />
+            </button>
+          )}
         </div>
+      )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Desktop Embedded Header Bar */}
+      {embedded && (
+        <div className="hidden lg:flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 sticky top-0 bg-background/80 backdrop-blur-xl z-20">
+          <h2 className="text-lg font-bold truncate">
+            {showHistory ? `${task.title} · History` : task.title}
+          </h2>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant={showHistory ? "secondary" : "outline"}
+              size="sm"
+              onClick={() => setShowHistory(!showHistory)}
+              className="rounded-full gap-1.5"
+            >
+              {showHistory ? (
+                <>
+                  <X className="w-4 h-4" />
+                  Cancel
+                </>
+              ) : (
+                <>
+                  <History className="w-4 h-4" />
+                  History
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <div
+        className={
+          embedded
+            ? "flex-1 px-6 py-6 space-y-6 w-full"
+            : "flex-1 overflow-y-auto px-4 sm:px-6 py-4 lg:py-6 pb-24 lg:pb-10 space-y-6 max-w-2xl mx-auto w-full"
+        }
+      >
+        {showHistory ? (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-xl font-bold">History</h3>
+                <p className="text-xs text-muted-foreground">
+                  {localHistory.length} check-in{localHistory.length === 1 ? "" : "s"}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setShowHistory(false)}
+                className="rounded-full gap-1.5"
+              >
+                <X className="w-4 h-4" />
+                Cancel
+              </Button>
+            </div>
+            <HistoryList
+              history={localHistory}
+              fullHeight
+              onEditEntry={handleEditHistoryEntry}
+            />
+          </div>
+        ) : (
+          <>
+            <div className="mb-5">
+              <TaskCard task={task} history={localHistory} readOnly />
+            </div>
+
+            <div
+              className={
+                embedded
+                  ? "grid grid-cols-1 xl:grid-cols-2 gap-6"
+                  : "grid grid-cols-1 lg:grid-cols-2 gap-6"
+              }
+            >
           <div className="space-y-6">
             <div className="glass-effect rounded-2xl shadow-xl p-6">
               <h3 className="text-xl font-bold mb-4">
@@ -601,21 +692,6 @@ export function TaskDetailView({
           </div>
 
           <div className="space-y-6">
-            {showHistory && (
-              <div className="glass-effect rounded-2xl shadow-xl p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-xl font-bold">History</h3>
-                  <button onClick={() => setShowHistory(false)}>
-                    <X className="w-6 h-6" />
-                  </button>
-                </div>
-                <HistoryList
-                  history={localHistory}
-                  onEditEntry={handleEditHistoryEntry}
-                />
-              </div>
-            )}
-
             <div className="glass-effect rounded-2xl shadow-xl p-6 space-y-3">
               {onEdit && (
                 <Button
@@ -637,6 +713,8 @@ export function TaskDetailView({
             </div>
           </div>
         </div>
+          </>
+        )}
       </div>
 
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>

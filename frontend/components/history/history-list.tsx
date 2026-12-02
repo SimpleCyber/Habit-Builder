@@ -18,6 +18,7 @@ interface EditImageItem {
 
 interface HistoryListProps {
   history: TaskHistoryEntry[];
+  fullHeight?: boolean;
   onEditEntry?: (
     entryId: string,
     newText: string,
@@ -26,7 +27,11 @@ interface HistoryListProps {
   ) => Promise<void>;
 }
 
-export function HistoryList({ history, onEditEntry }: HistoryListProps) {
+export function HistoryList({
+  history,
+  fullHeight = false,
+  onEditEntry,
+}: HistoryListProps) {
   const [displayCount, setDisplayCount] = useState(10);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
@@ -116,7 +121,13 @@ export function HistoryList({ history, onEditEntry }: HistoryListProps) {
 
   return (
     <div className="space-y-3">
-      <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+      <div
+        className={
+          fullHeight
+            ? "space-y-3"
+            : "space-y-3 max-h-96 overflow-y-auto pr-1"
+        }
+      >
         {displayedHistory.map((entry, index) => {
           const date = new Date(entry.date);
           const dateStr = date.toLocaleDateString();

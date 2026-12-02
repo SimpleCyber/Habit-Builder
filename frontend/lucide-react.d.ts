@@ -58,6 +58,8 @@ declare module "lucide-react" {
   export const Settings: Icon;
 
   export const Home: Icon;
+  export const Compass: Icon;
+  export const LayoutDashboard: Icon;
   export const Users: Icon;
   export const UserPlus: Icon;
   export const LogOut: Icon;

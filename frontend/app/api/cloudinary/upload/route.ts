@@ -78,6 +78,10 @@ export async function POST(request: Request) {
     const uploadResponse = await cloudinary.uploader.upload(image, {
       folder: "habit-builder",
       resource_type: "image",
+      transformation: [
+        { width: 1080, height: 1080, crop: "limit" },
+        { quality: "auto:good", fetch_format: "auto" },
+      ],
     });
 
     return NextResponse.json({ url: uploadResponse.secure_url });

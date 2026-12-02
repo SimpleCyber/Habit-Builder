@@ -42,6 +42,15 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
+function toDateSafe(val: any): Date | null {
+  if (!val) return null;
+  if (val instanceof Date) return val;
+  if (typeof val?.toDate === "function") return val.toDate();
+  if (typeof val?.seconds === "number") return new Date(val.seconds * 1000);
+  const d = new Date(val);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export default function MessagesPage() {
   const { user } = useAuth();
   const [conversations, setConversations] = useState<any[]>([]);
@@ -471,10 +480,12 @@ export default function MessagesPage() {
                       {conv.partnerProfile?.name}
                     </span>
                     <span className="text-xs text-zinc-500 shrink-0">
-                      {conv.lastMessageAt &&
-                        formatDistanceToNow(conv.lastMessageAt.toDate(), {
-                          addSuffix: false,
-                        })}
+                      {(() => {
+                        const d = toDateSafe(conv.lastMessageAt);
+                        return d
+                          ? formatDistanceToNow(d, { addSuffix: false })
+                          : null;
+                      })()}
                     </span>
                   </div>
                   <p className="text-sm text-zinc-500 truncate">
@@ -594,8 +605,10 @@ export default function MessagesPage() {
                         {isMe && (
                           <div className="flex items-center gap-1 shrink-0 mb-0.5">
                             <span className="text-[10px] opacity-70">
-                              {msg.createdAt &&
-                                format(msg.createdAt.toDate(), "h:mm a")}
+                              {(() => {
+                                const d = toDateSafe(msg.createdAt);
+                                return d ? format(d, "h:mm a") : null;
+                              })()}
                             </span>
                             {msg.status === "sending" ? (
                               <Clock className="w-3 h-3 animate-pulse" />
@@ -606,8 +619,10 @@ export default function MessagesPage() {
                         )}
                         {!isMe && (
                           <span className="text-[10px] opacity-70 mb-0.5">
-                            {msg.createdAt &&
-                              format(msg.createdAt.toDate(), "h:mm a")}
+                            {(() => {
+                              const d = toDateSafe(msg.createdAt);
+                              return d ? format(d, "h:mm a") : null;
+                            })()}
                           </span>
                         )}
                       </div>

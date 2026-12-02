@@ -4,10 +4,10 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function optimizeImageUrl(url: string): string {
+export function optimizeImageUrl(url: string, width = 800): string {
   if (!url) return url;
   if (url.includes("res.cloudinary.com") && url.includes("/upload/")) {
-    return url.replace("/upload/", "/upload/f_auto,q_auto,w_900/");
+    return url.replace("/upload/", `/upload/f_auto,q_auto:good,w_${width}/`);
   }
   return url;
 }
@@ -29,11 +29,18 @@ export function getEntryPhotos(entry?: {
 interface CollageImageProps {
   src: string;
   alt: string;
+  width?: number;
   className?: string;
   onClick?: (e: React.MouseEvent) => void;
 }
 
-function CollageImage({ src, alt, className, onClick }: CollageImageProps) {
+function CollageImage({
+  src,
+  alt,
+  width = 800,
+  className,
+  onClick,
+}: CollageImageProps) {
   const [loaded, setLoaded] = useState(false);
 
   return (
@@ -46,7 +53,7 @@ function CollageImage({ src, alt, className, onClick }: CollageImageProps) {
     >
       {!loaded && <div className="absolute inset-0 bg-muted animate-pulse" />}
       <img
-        src={optimizeImageUrl(src)}
+        src={optimizeImageUrl(src, width)}
         alt={alt}
         loading="lazy"
         decoding="async"
@@ -104,6 +111,7 @@ export function PhotoCollage({
           <CollageImage
             src={items[0]}
             alt="Post attachment"
+            width={compact ? 540 : 800}
             className={compact ? "h-36 w-full" : "h-64 sm:h-80 w-full"}
             onClick={openLightbox ? (e) => openLightbox(e, items[0]) : undefined}
           />
@@ -123,6 +131,7 @@ export function PhotoCollage({
               key={`${src}-${idx}`}
               src={src}
               alt={`Attachment ${idx + 1}`}
+              width={compact ? 400 : 600}
               className="w-full h-full"
               onClick={openLightbox ? (e) => openLightbox(e, src) : undefined}
             />

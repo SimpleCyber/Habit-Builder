@@ -368,6 +368,9 @@ export function TaskDetailView({
       handleDraftChange("");
       clearSelectedPhotos();
       onRefresh();
+      if (!embedded) {
+        onClose();
+      }
     } catch (error) {
       console.error("Failed to save update:", error);
       setFormError("Failed to save. Please try again.");

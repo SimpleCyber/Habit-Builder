@@ -1,16 +1,28 @@
-export const compressImage = (file: File): Promise<string> => {
+/**
+ * Compresses an image file client-side before upload.
+ * Uses ObjectURL (avoids reading multi-MB files into Base64), caps both width
+ * and height, and encodes as WebP (with JPEG fallback) for ~30-40% smaller payloads.
+ */
+export const compressImage = (
+  file: File,
+  maxDimension = 960,
+  quality = 0.72,
+): Promise<string> => {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
+    // Preserve animated GIFs as-is
+    if (file.type === "image/gif") {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target?.result as string);
+      reader.onerror = () => reject(new Error("Failed to read GIF file"));
+      reader.readAsDataURL(file);
+      return;
+    }
 
-    reader.onload = (e) => {
-      // If it's a GIF, don't compress via canvas as it strips animation
-      if (file.type === "image/gif") {
-        resolve(e.target?.result as string);
-        return;
-      }
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
 
-      const img = new Image();
-      img.onload = () => {
+    img.onload = () => {
+      try {
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
 
@@ -19,30 +31,37 @@ export const compressImage = (file: File): Promise<string> => {
           return;
         }
 
-        // Calculate new dimensions (max 800px width)
-        let width = img.width;
-        let height = img.height;
-        const maxWidth = 800;
-
-        if (width > maxWidth) {
-          height = (height * maxWidth) / width;
-          width = maxWidth;
+        let { width, height } = img;
+        if (width > maxDimension || height > maxDimension) {
+          if (width >= height) {
+            height = Math.round((height * maxDimension) / width);
+            width = maxDimension;
+          } else {
+            width = Math.round((width * maxDimension) / height);
+            height = maxDimension;
+          }
         }
 
         canvas.width = width;
         canvas.height = height;
-
-        // Draw and compress
         ctx.drawImage(img, 0, 0, width, height);
-        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.7);
-        resolve(compressedBase64);
-      };
 
-      img.onerror = () => reject(new Error("Failed to load image"));
-      img.src = e.target?.result as string;
+        // Prefer WebP for significantly smaller uploads; fall back to JPEG
+        const webpDataUrl = canvas.toDataURL("image/webp", quality);
+        if (webpDataUrl.startsWith("data:image/webp")) {
+          resolve(webpDataUrl);
+        } else {
+          resolve(canvas.toDataURL("image/jpeg", Math.max(0.6, quality - 0.04)));
+        }
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
     };
 
-    reader.onerror = () => reject(new Error("Failed to read file"));
-    reader.readAsDataURL(file);
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Failed to load image"));
+    };
+    img.src = objectUrl;
   });
 };

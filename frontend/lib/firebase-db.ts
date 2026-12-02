@@ -45,7 +45,8 @@ export interface TaskHistoryEntry {
   id: string;
   date: string;
   text: string;
-  photo: string | null; // ✅ BASE64
+  photo: string | null; // Primary photo (backward-compatible)
+  photos?: string[]; // Up to 3 photos
   communityPosts?: boolean;
   scheduledToX?: boolean;
   timestamp: Date;
@@ -673,21 +674,55 @@ export async function getCategorizedFriends(myUid: string) {
   return { following, followers, connections };
 }
 
+const PROFILE_CACHE_TTL_MS = 60 * 1000;
+const profileCache = new Map<string, { data: any; expiresAt: number }>();
+const profileInFlight = new Map<string, Promise<any>>();
+const taskDocCache = new Map<string, { data: any; expiresAt: number }>();
+
 export async function getUserProfile(uid: string) {
-  const snap = await getDoc(doc(db, "users", uid));
-  if (!snap.exists()) return null;
-  const d = snap.data() as any;
-  return {
-    uid,
-    email: d.email,
-    name: d.name || null,
-    photoURL: d.photoURL || null,
-    displayName: d.name || d.email,
-    username: d.username || null,
-    bio: d.bio || null,
-    location: d.location || null,
-    socialLinks: d.socialLinks || {},
-  };
+  if (!uid) return null;
+  const now = Date.now();
+  const cached = profileCache.get(uid);
+  if (cached && cached.expiresAt > now) {
+    return cached.data;
+  }
+
+  const existingPromise = profileInFlight.get(uid);
+  if (existingPromise) {
+    return existingPromise;
+  }
+
+  const promise = (async () => {
+    try {
+      const snap = await getDoc(doc(db, "users", uid));
+      if (!snap.exists()) {
+        profileCache.set(uid, { data: null, expiresAt: Date.now() + PROFILE_CACHE_TTL_MS });
+        return null;
+      }
+      const d = snap.data() as any;
+      const result = {
+        uid,
+        email: d.email,
+        name: d.name || null,
+        photoURL: d.photoURL || null,
+        displayName: d.name || d.email,
+        username: d.username || null,
+        bio: d.bio || null,
+        location: d.location || null,
+        socialLinks: d.socialLinks || {},
+      };
+      profileCache.set(uid, {
+        data: result,
+        expiresAt: Date.now() + PROFILE_CACHE_TTL_MS,
+      });
+      return result;
+    } finally {
+      profileInFlight.delete(uid);
+    }
+  })();
+
+  profileInFlight.set(uid, promise);
+  return promise;
 }
 
 export async function getViewableTasksByFriend(
@@ -945,34 +980,45 @@ export async function getCommunityPostByReference(
   taskId: string,
   historyId: string,
 ) {
-  const [userSnap, taskSnap, histSnap] = await Promise.all([
-    getDoc(doc(db, "users", userId)),
-    getDoc(doc(db, "users", userId, "tasks", taskId)),
+  const now = Date.now();
+  const taskCacheKey = `${userId}_${taskId}`;
+  const cachedTask = taskDocCache.get(taskCacheKey);
+
+  const [userProfile, taskData, histSnap] = await Promise.all([
+    getUserProfile(userId),
+    cachedTask && cachedTask.expiresAt > now
+      ? Promise.resolve(cachedTask.data)
+      : getDoc(doc(db, "users", userId, "tasks", taskId)).then((snap) => {
+          const data = snap.exists() ? snap.data() : null;
+          taskDocCache.set(taskCacheKey, {
+            data,
+            expiresAt: Date.now() + PROFILE_CACHE_TTL_MS,
+          });
+          return data;
+        }),
     getDoc(doc(db, "users", userId, "tasks", taskId, "history", historyId)),
   ]);
 
-  if (!userSnap.exists() || !taskSnap.exists() || !histSnap.exists()) {
+  if (!userProfile || !taskData || !histSnap.exists()) {
     return null;
   }
 
-  const user = userSnap.data();
-  const task = taskSnap.data();
   const update = histSnap.data();
 
   return {
     uid: userId,
-    name: user?.name || null,
-    username: user?.username || null, // ✅ Updated
-    email: user?.email || "",
-    photoURL: user?.photoURL || null,
-    task,
+    name: userProfile.name || null,
+    username: userProfile.username || null,
+    email: userProfile.email || "",
+    photoURL: userProfile.photoURL || null,
+    task: taskData,
     update: {
-      id: histSnap.id, // ✅ Added ID from snapshot
+      id: histSnap.id,
       ...update,
       likes: update?.likes || [],
       commentsCount: update?.commentsCount || 0,
     },
-    createdAt: update?.date || "", // ISO string from your history entry
+    createdAt: update?.date || "",
   };
 }
 

@@ -32,6 +32,7 @@ interface TasksContextType {
   deleteTask: (taskId: string) => Promise<void>;
   refreshHistories: (taskIds?: string[]) => Promise<void>;
   remainingTasksCount: number;
+  remainingTaskSlots: number;
 }
 
 const TasksContext = createContext<TasksContextType>({
@@ -44,6 +45,7 @@ const TasksContext = createContext<TasksContextType>({
   deleteTask: async () => {},
   refreshHistories: async () => {},
   remainingTasksCount: 0,
+  remainingTaskSlots: 5,
 });
 
 export const TasksProvider = ({ children }: { children: ReactNode }) => {
@@ -71,35 +73,17 @@ export const TasksProvider = ({ children }: { children: ReactNode }) => {
           setTasks(parsed);
         }
       }
+      const cachedHist = localStorage.getItem(`habitx_histories_${user.uid}`);
+      if (cachedHist) {
+        const parsedHist = JSON.parse(cachedHist);
+        if (parsedHist && typeof parsedHist === "object") {
+          setHistories(parsedHist);
+        }
+      }
     } catch {}
   }, [user]);
 
-  // 2. Background sync with Firestore
-  const loadTasks = useCallback(async () => {
-    if (!user) return;
-    try {
-      const data = await getTasksFromDb(user.uid);
-      if (data) {
-        setTasks(data);
-        try {
-          localStorage.setItem(
-            `habitx_tasks_${user.uid}`,
-            JSON.stringify(data),
-          );
-        } catch {}
-      }
-    } catch (err) {
-      console.error("Failed to load tasks:", err);
-    }
-  }, [user]);
-
-  useEffect(() => {
-    if (user) {
-      loadTasks();
-    }
-  }, [user, loadTasks]);
-
-  // Load history on-demand when needed
+  // Load history on-demand or in background
   const refreshHistories = useCallback(
     async (taskIds?: string[]) => {
       if (!user) return;
@@ -114,13 +98,19 @@ export const TasksProvider = ({ children }: { children: ReactNode }) => {
               const h = await getTaskHistory(user.uid, id);
               return [id, h] as const;
             } catch {
-              return [id, []] as const;
+              return [id, [] as TaskHistoryEntry[]] as const;
             }
           }),
         );
         setHistories((prev) => {
           const next = { ...prev };
           for (const [id, h] of pairs) next[id] = h;
+          try {
+            localStorage.setItem(
+              `habitx_histories_${user.uid}`,
+              JSON.stringify(next),
+            );
+          } catch {}
           return next;
         });
       } finally {
@@ -129,6 +119,35 @@ export const TasksProvider = ({ children }: { children: ReactNode }) => {
     },
     [user, tasks],
   );
+
+  // 2. Background sync with Firestore
+  const loadTasks = useCallback(async () => {
+    if (!user) return;
+    try {
+      const data = await getTasksFromDb(user.uid);
+      if (data) {
+        setTasks(data);
+        try {
+          localStorage.setItem(
+            `habitx_tasks_${user.uid}`,
+            JSON.stringify(data),
+          );
+        } catch {}
+        if (data.length > 0) {
+          refreshHistories(data.map((t) => t.id));
+        }
+      }
+    } catch (err) {
+      console.error("Failed to load tasks:", err);
+    }
+  }, [user, refreshHistories]);
+
+  useEffect(() => {
+    if (user) {
+      loadTasks();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   // Optimistic Add Task
   const addTask = async (
@@ -239,6 +258,8 @@ export const TasksProvider = ({ children }: { children: ReactNode }) => {
     return !history.some((h) => normalizeToLocalDateString(h.date) === today);
   }).length;
 
+  const remainingTaskSlots = Math.max(0, 5 - tasks.length);
+
   return (
     <TasksContext.Provider
       value={{
@@ -251,6 +272,7 @@ export const TasksProvider = ({ children }: { children: ReactNode }) => {
         deleteTask,
         refreshHistories,
         remainingTasksCount,
+        remainingTaskSlots,
       }}
     >
       {children}

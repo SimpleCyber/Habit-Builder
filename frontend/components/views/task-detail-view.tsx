@@ -9,6 +9,8 @@ import {
   Settings,
   Twitter,
   Loader2,
+  Upload,
+  Camera,
 } from "lucide-react";
 import type { Task, TaskHistoryEntry, UserData } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -16,13 +18,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { compressImage } from "@/lib/image-utils";
 import { CalendarView } from "@/components/calendar/calendar-view";
 import { HistoryList } from "@/components/history/history-list";
-import { calculateCalendarStreak } from "@/lib/date-utils";
+import {
+  calculateCalendarStreak,
+  calculateStreak,
+  normalizeToLocalDateString,
+  getTodayString,
+} from "@/lib/date-utils";
 import { toast } from "sonner";
 
 import {
   addHistoryEntry,
   updateHistoryEntry,
-  updateTask,
   addToCommunityIndex,
   removeFromCommunityIndex,
   getUserData,
@@ -39,6 +45,9 @@ import {
 
 import { Header } from "@/components/layout/header";
 import { TaskCard } from "@/components/tasks/task-card";
+import { PhotoCollage, getEntryPhotos } from "@/components/ui/photo-collage";
+
+const MAX_PHOTOS = 3;
 
 interface TaskDetailViewProps {
   task: Task;
@@ -50,6 +59,7 @@ interface TaskDetailViewProps {
   onHome?: () => void;
   onRefresh: () => void; // parent reload function
   onEdit?: () => void;
+  embedded?: boolean;
 }
 
 export function TaskDetailView({
@@ -58,25 +68,96 @@ export function TaskDetailView({
   uid,
   onDelete,
   onClose,
+  onUpdate,
   onRefresh,
   onEdit,
+  embedded = false,
 }: TaskDetailViewProps) {
+  const draftKey = `habitx_draft_${uid}_${task.id}`;
   const [updateText, setUpdateText] = useState("");
   const [showHistory, setShowHistory] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const uploadInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [formError, setFormError] = useState("");
-  const [communityPosts, setCommunityPosts] = useState(false);
+  const [communityPosts, setCommunityPosts] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false); // ✅ Prevention
   const [isSchedulingToX, setIsSchedulingToX] = useState(false);
   const [userData, setUserData] = useState<UserData | null>(null);
 
   const [localHistory, setLocalHistory] = useState(history);
 
-  const today = new Date().toDateString();
+  // Sync localHistory whenever parent history prop refreshes
+  useEffect(() => {
+    setLocalHistory(history);
+  }, [history]);
+
+  // Restore saved draft from localStorage
+  useEffect(() => {
+    try {
+      const savedDraft = localStorage.getItem(draftKey);
+      if (savedDraft) setUpdateText(savedDraft);
+    } catch {}
+  }, [draftKey]);
+
+  const handleDraftChange = (value: string) => {
+    setUpdateText(value);
+    try {
+      if (value) {
+        localStorage.setItem(draftKey, value);
+      } else {
+        localStorage.removeItem(draftKey);
+      }
+    } catch {}
+  };
+
+  const handlePhotosSelect = (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const remainingSlots = MAX_PHOTOS - selectedFiles.length;
+    if (remainingSlots <= 0) {
+      toast.error(`You can attach up to ${MAX_PHOTOS} images per check-in.`);
+      return;
+    }
+
+    const incoming = Array.from(fileList).slice(0, remainingSlots);
+    if (fileList.length > remainingSlots) {
+      toast.warning(`Maximum ${MAX_PHOTOS} images allowed — extra files were skipped.`);
+    }
+
+    setSelectedFiles((prev) => [...prev, ...incoming].slice(0, MAX_PHOTOS));
+
+    incoming.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setPreviewUrls((prev) =>
+          prev.length >= MAX_PHOTOS ? prev : [...prev, reader.result as string],
+        );
+      };
+      reader.readAsDataURL(file);
+    });
+
+    if (uploadInputRef.current) uploadInputRef.current.value = "";
+    if (cameraInputRef.current) cameraInputRef.current.value = "";
+  };
+
+  const removeSelectedPhoto = (idx: number) => {
+    setSelectedFiles((prev) => prev.filter((_, i) => i !== idx));
+    setPreviewUrls((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const clearSelectedPhotos = () => {
+    setSelectedFiles([]);
+    setPreviewUrls([]);
+    if (uploadInputRef.current) uploadInputRef.current.value = "";
+    if (cameraInputRef.current) cameraInputRef.current.value = "";
+  };
+
+  const todayStr = getTodayString();
 
   const todayEntry = localHistory.find(
-    (h) => new Date(h.date).toDateString() === today,
+    (h) => normalizeToLocalDateString(h.date) === todayStr,
   );
 
   const alreadyChecked = Boolean(todayEntry);
@@ -85,7 +166,11 @@ export function TaskDetailView({
     getUserData(uid).then((data) => {
       setUserData(data);
     });
-  }, [uid]);
+    if (history.length === 0) {
+      onRefresh();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid, task.id]);
 
   /* ---------------------------------------------------------
      ✅ Schedule to X via Flejet
@@ -158,6 +243,54 @@ export function TaskDetailView({
     );
   };
 
+  const uploadPhotoToCloudinary = async (file: File): Promise<string> => {
+    const compressedBase64 = await compressImage(file);
+    const res = await fetch("/api/cloudinary/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image: compressedBase64 }),
+    });
+    if (!res.ok) throw new Error("Image upload failed");
+    const data = await res.json();
+    return data.url;
+  };
+
+  /* ---------------------------------------------------------
+     ✅ Edit an existing History Post
+  --------------------------------------------------------- */
+  const handleEditHistoryEntry = async (
+    entryId: string,
+    newText: string,
+    keptUrls: string[],
+    newFiles: File[],
+  ) => {
+    try {
+      const uploadedUrls =
+        newFiles.length > 0
+          ? await Promise.all(newFiles.map(uploadPhotoToCloudinary))
+          : [];
+      const finalPhotos = [...keptUrls, ...uploadedUrls].slice(0, MAX_PHOTOS);
+
+      const updates: Partial<TaskHistoryEntry> = {
+        text: newText,
+        photos: finalPhotos,
+        photo: finalPhotos[0] || null,
+      };
+
+      await updateHistoryEntry(uid, task.id, entryId, updates);
+
+      setLocalHistory((prev) =>
+        prev.map((h) => (h.id === entryId ? { ...h, ...updates } : h)),
+      );
+      toast.success("Post updated!");
+      onRefresh();
+    } catch (err) {
+      console.error("Failed to edit history post:", err);
+      toast.error("Failed to update post. Please try again.");
+      throw err;
+    }
+  };
+
   /* ---------------------------------------------------------
      ✅ Handle Today's Update Save
   --------------------------------------------------------- */
@@ -172,33 +305,27 @@ export function TaskDetailView({
     setIsSubmitting(true);
 
     try {
-      let photoData: string | null = null;
-      const file = fileInputRef.current?.files?.[0];
-      if (file) {
-        const compressedBase64 = await compressImage(file);
+      let uploadedPhotos: string[] = [];
+      if (selectedFiles.length > 0) {
         try {
-          const res = await fetch("/api/cloudinary/upload", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ image: compressedBase64 }),
-          });
-
-          if (!res.ok) throw new Error("Image upload failed");
-          const data = await res.json();
-          photoData = data.url;
+          uploadedPhotos = await Promise.all(
+            selectedFiles.slice(0, MAX_PHOTOS).map(uploadPhotoToCloudinary),
+          );
         } catch (err) {
           console.error("Upload error:", err);
-          setFormError("Failed to upload image. Please try again.");
+          setFormError("Failed to upload image(s). Please try again.");
           setIsSubmitting(false);
           return;
         }
       }
 
+      const primaryPhoto = uploadedPhotos[0] || null;
       const todayISO = new Date().toISOString();
       const newHistoryEntry = {
         date: todayISO,
         text: updateText,
-        photo: photoData,
+        photo: primaryPhoto,
+        photos: uploadedPhotos,
         communityPosts,
       };
 
@@ -211,7 +338,8 @@ export function TaskDetailView({
         id: newHistoryId,
         date: todayISO,
         text: updateText,
-        photo: photoData,
+        photo: primaryPhoto,
+        photos: uploadedPhotos,
         communityPosts,
         timestamp: new Date(),
       };
@@ -222,8 +350,11 @@ export function TaskDetailView({
       );
       setLocalHistory(updatedHistory);
 
-      const streak = calculateCalendarStreak(updatedHistory);
-      await updateTask(uid, task.id, {
+      const streak = Math.max(
+        calculateCalendarStreak(updatedHistory),
+        calculateStreak(task.lastUpdate, task.streak),
+      );
+      await onUpdate(task.id, {
         lastUpdate: todayISO,
         streak,
       });
@@ -234,8 +365,8 @@ export function TaskDetailView({
         toast.success("✅ Habit checked in for today!");
       }
 
-      setUpdateText("");
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      handleDraftChange("");
+      clearSelectedPhotos();
       onRefresh();
     } catch (error) {
       console.error("Failed to save update:", error);
@@ -287,14 +418,11 @@ export function TaskDetailView({
 
               {alreadyChecked && todayEntry && (
                 <div className="space-y-4">
-                  <div className="rounded-lg border p-3">
-                    {todayEntry.photo && (
-                      <img
-                        src={todayEntry.photo}
-                        className="mb-2 rounded-md w-full object-cover"
-                      />
+                  <div className="rounded-lg border p-3 space-y-2.5">
+                    {getEntryPhotos(todayEntry).length > 0 && (
+                      <PhotoCollage photos={getEntryPhotos(todayEntry)} />
                     )}
-                    <p className="text-sm">{todayEntry.text}</p>
+                    <p className="text-sm whitespace-pre-wrap">{todayEntry.text}</p>
                   </div>
 
                   <div className="flex flex-wrap gap-2">
@@ -348,7 +476,7 @@ export function TaskDetailView({
                 <>
                   <Textarea
                     value={updateText}
-                    onChange={(e) => setUpdateText(e.target.value)}
+                    onChange={(e) => handleDraftChange(e.target.value)}
                     placeholder="What did you accomplish today?"
                     maxLength={280}
                     className="w-full h-24"
@@ -357,15 +485,88 @@ export function TaskDetailView({
                     {updateText.length} / 280
                   </div>
 
+                  {/* Hidden file inputs for gallery upload (up to 3) vs camera capture */}
                   <input
-                    ref={fileInputRef}
+                    ref={uploadInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => handlePhotosSelect(e.target.files)}
+                  />
+                  <input
+                    ref={cameraInputRef}
                     type="file"
                     accept="image/*"
                     capture="environment"
-                    className="w-full p-2 border rounded-lg mt-3"
+                    className="hidden"
+                    onChange={(e) => handlePhotosSelect(e.target.files)}
                   />
 
-                  <label className="flex items-center space-x-2 mt-3 text-sm">
+                  <div className="flex items-center justify-between mt-3 mb-1.5">
+                    <span className="text-xs text-muted-foreground">
+                      Photos ({selectedFiles.length}/{MAX_PHOTOS})
+                    </span>
+                    {selectedFiles.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={clearSelectedPhotos}
+                        className="text-xs text-muted-foreground hover:text-foreground underline"
+                      >
+                        Clear all
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={selectedFiles.length >= MAX_PHOTOS}
+                      onClick={() => uploadInputRef.current?.click()}
+                      className="gap-2"
+                    >
+                      <Upload className="w-4 h-4" />
+                      Upload Image
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={selectedFiles.length >= MAX_PHOTOS}
+                      onClick={() => cameraInputRef.current?.click()}
+                      className="gap-2"
+                    >
+                      <Camera className="w-4 h-4" />
+                      Take Photo
+                    </Button>
+                  </div>
+
+                  {previewUrls.length > 0 && (
+                    <div className="grid grid-cols-3 gap-2 mt-3">
+                      {previewUrls.map((url, idx) => (
+                        <div
+                          key={`${url.slice(0, 24)}-${idx}`}
+                          className="relative rounded-lg overflow-hidden border border-border h-24"
+                        >
+                          <img
+                            src={url}
+                            alt={`Selected preview ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removeSelectedPhoto(idx)}
+                            className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/65 text-white hover:bg-black/85"
+                            title="Remove photo"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <label className="flex items-center space-x-2 mt-3 text-sm cursor-pointer">
                     <input
                       type="checkbox"
                       checked={communityPosts}
@@ -408,7 +609,10 @@ export function TaskDetailView({
                     <X className="w-6 h-6" />
                   </button>
                 </div>
-                <HistoryList history={localHistory} />
+                <HistoryList
+                  history={localHistory}
+                  onEditEntry={handleEditHistoryEntry}
+                />
               </div>
             )}
 

@@ -3,13 +3,19 @@
 import { Home, Newspaper, Mail, Plus, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTasksContext } from "@/hooks/use-tasks-context";
 
 interface MobileNavProps {
   onAddClick?: () => void;
 }
 
 export function MobileNav({ onAddClick }: MobileNavProps) {
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
+  const { remainingTaskSlots } = useTasksContext();
+  const showAddButton =
+    Boolean(onAddClick) &&
+    !pathname.startsWith("/community") &&
+    remainingTaskSlots > 0;
 
   const navItems = [
     { icon: Home, label: "Home", href: "/home" },
@@ -49,15 +55,17 @@ export function MobileNav({ onAddClick }: MobileNavProps) {
           })}
         </div>
 
-        {/* Specialized Add Button - Centered */}
-        <div className="flex-shrink-0 relative">
-          <button
-            onClick={onAddClick}
-            className="flex items-center justify-center w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg transition-all duration-300 hover:scale-110 active:scale-95 -translate-y-4 border-4 border-background mt-8"
-          >
-            <Plus className="w-7 h-7 stroke-[3px]" />
-          </button>
-        </div>
+        {/* Specialized Add Button - Centered (hidden on /community or when limit reached) */}
+        {showAddButton && (
+          <div className="flex-shrink-0 relative">
+            <button
+              onClick={onAddClick}
+              className="flex items-center justify-center w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg transition-all duration-300 hover:scale-110 active:scale-95 -translate-y-4 border-4 border-background mt-8"
+            >
+              <Plus className="w-7 h-7 stroke-[3px]" />
+            </button>
+          </div>
+        )}
 
         {/* Right items */}
         <div className="flex flex-1 justify-around">

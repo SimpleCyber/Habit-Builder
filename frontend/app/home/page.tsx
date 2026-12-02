@@ -133,10 +133,8 @@ export default function HomePage() {
 
   // Non-blocking Loading state: Only block screen if zero cached data exists
   const isInitialTasksLoading = tasksLoading && tasks.length === 0;
-  const isCurrentTaskHistoryLoading =
-    Boolean(currentTaskId && histLoading && !histories[currentTaskId]);
 
-  if ((authLoading && !user) || isInitialTasksLoading || isCurrentTaskHistoryLoading) {
+  if ((authLoading && !user) || isInitialTasksLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">

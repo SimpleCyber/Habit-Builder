@@ -77,19 +77,39 @@ export default function MessagesPage() {
     "💻",
   ];
 
-  // Load conversations and friends
+  // Load conversations and friends (with sessionStorage hydration for instant load)
   useEffect(() => {
     if (!user) return;
+    const convCacheKey = `habitx_convs_${user.uid}`;
+    const friendsCacheKey = `habitx_friends_${user.uid}`;
+
+    try {
+      const cachedConvs = sessionStorage.getItem(convCacheKey);
+      const cachedFriends = sessionStorage.getItem(friendsCacheKey);
+      if (cachedConvs) {
+        setConversations(JSON.parse(cachedConvs));
+        setLoading(false);
+      }
+      if (cachedFriends) {
+        setFriends(JSON.parse(cachedFriends));
+      }
+    } catch {}
 
     async function loadInitialData() {
-      if (!user) return; // Explicit check for TS
+      if (!user) return;
       try {
-        const [convs, myFriends] = await Promise.all([
-          getConversations(user.uid),
-          getMyFriends(user.uid),
-        ]);
+        // Load conversations without blocking on friends list
+        const friendsPromise = getMyFriends(user.uid)
+          .then((myFriends) => {
+            setFriends(myFriends);
+            try {
+              sessionStorage.setItem(friendsCacheKey, JSON.stringify(myFriends));
+            } catch {}
+          })
+          .catch(() => {});
 
-        // For each conversation, fetch the other participant's profile
+        const convs = await getConversations(user.uid);
+
         const enrichedConvs = await Promise.all(
           convs.map(async (conv: any) => {
             const partnerUid = conv.participantUids.find(
@@ -101,7 +121,12 @@ export default function MessagesPage() {
         );
 
         setConversations(enrichedConvs);
-        setFriends(myFriends);
+        setLoading(false);
+        try {
+          sessionStorage.setItem(convCacheKey, JSON.stringify(enrichedConvs));
+        } catch {}
+
+        await friendsPromise;
       } catch (error) {
         console.error("Failed to load messages data:", error);
       } finally {

@@ -16,7 +16,8 @@ export interface TaskHistoryEntry {
   id: string;
   date: string; // ISO string
   text: string;
-  photo: string | null; // BASE64 ✅
+  photo: string | null; // Primary photo (backward-compatible)
+  photos?: string[]; // Up to 3 photos
   communityPosts?: boolean;
   scheduledToX?: boolean;
   likes?: string[]; // Array of UIDs

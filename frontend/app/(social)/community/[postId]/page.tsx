@@ -80,10 +80,26 @@ export default function SinglePostPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary mb-3" />
-        <p className="text-sm text-muted-foreground animate-pulse">Loading post...</p>
-      </div>
+      <main className="min-h-screen container mx-auto max-w-md md:max-w-xl lg:max-w-2xl border-x border-zinc-200 dark:border-zinc-800 pb-20">
+        <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-4">
+          <div className="w-8 h-8 rounded-full bg-muted animate-pulse" />
+          <div className="h-5 w-20 rounded bg-muted animate-pulse" />
+        </div>
+        <div className="p-4 space-y-4 animate-pulse">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-muted" />
+            <div className="space-y-2">
+              <div className="h-4 w-32 rounded bg-muted" />
+              <div className="h-3 w-20 rounded bg-muted" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div className="h-4 w-full rounded bg-muted" />
+            <div className="h-4 w-4/5 rounded bg-muted" />
+          </div>
+          <div className="h-56 w-full rounded-2xl bg-muted" />
+        </div>
+      </main>
     );
   }
 

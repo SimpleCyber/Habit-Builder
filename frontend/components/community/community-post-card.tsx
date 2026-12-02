@@ -10,6 +10,7 @@ import {
 } from "@/lib/firebase-db";
 import type { TaskHistoryEntry, Task } from "@/lib/types";
 import { useRouter } from "next/navigation";
+import { PhotoCollage, getEntryPhotos } from "@/components/ui/photo-collage";
 
 // ---------------------------------------------------------
 // ✅ Shared Types & Helpers
@@ -198,34 +199,33 @@ export function CommunityPostCard({
   return (
     <div
       onClick={handleCardClick}
-      className={`flex gap-4 p-4 transition-colors ${
+      className={`p-4 transition-colors ${
         !singleView
           ? "hover:bg-zinc-50/50 dark:hover:bg-zinc-900/50 cursor-pointer"
           : ""
       }`}
     >
-      {/* Left: Avatar */}
-      <div
-        className="flex-shrink-0 cursor-pointer z-10"
-        onClick={(e) => {
-          e.stopPropagation();
-          if (post.username) {
-            router.push(`/${post.username}`);
-          }
-        }}
-      >
-        <img
-          src={post.photoURL || "/placeholder.svg"}
-          className="w-10 h-10 rounded-full object-cover hover:opacity-80 transition-opacity"
-          alt={post.name || "User"}
-        />
-      </div>
+      {/* Header Row: Avatar + Author + Follow Button */}
+      <div className="flex items-center gap-3">
+        <div
+          className="flex-shrink-0 cursor-pointer z-10"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (post.username) {
+              router.push(`/${post.username}`);
+            }
+          }}
+        >
+          <img
+            src={post.photoURL || "/placeholder.svg"}
+            loading="lazy"
+            className="w-10 h-10 rounded-full object-cover hover:opacity-80 transition-opacity"
+            alt={post.name || "User"}
+          />
+        </div>
 
-      {/* Right: Content */}
-      <div className="flex-1 min-w-0">
-        {/* Header Row */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 overflow-hidden">
+        <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
             <span className="font-bold text-base truncate text-zinc-900 dark:text-zinc-100">
               {post.name}
             </span>
@@ -247,31 +247,30 @@ export function CommunityPostCard({
                   e.stopPropagation();
                   onFollowRequest(post.uid);
                 }}
-                className="flex-shrink-0 ml-2 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold px-3 py-1 rounded-full hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors"
+                className="flex-shrink-0 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold px-3 py-1 rounded-full hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors"
               >
                 Follow
               </button>
             )}
           {sentRequests.has(post.uid) && (
-            <span className="text-xs text-muted-foreground font-medium px-2">
+            <span className="text-xs text-muted-foreground font-medium px-2 shrink-0">
               Requested
             </span>
           )}
         </div>
+      </div>
 
+      {/* Body Content: Full-width on mobile & singleView, indented on sm+ feed */}
+      <div className={singleView ? "mt-3" : "mt-2.5 sm:pl-[52px]"}>
         {/* Post Content */}
-        <div className="mt-1 text-base text-zinc-900 dark:text-zinc-100 whitespace-pre-wrap leading-normal">
+        <div className="text-base text-zinc-900 dark:text-zinc-100 whitespace-pre-wrap leading-normal">
           {post.update.text}
         </div>
 
-        {/* Image Attachment */}
-        {post.update.photo && (
+        {/* Image Attachment(s) */}
+        {getEntryPhotos(post.update).length > 0 && (
           <div className="mt-3">
-            <img
-              src={post.update.photo}
-              className="rounded-2xl border border-zinc-200 dark:border-zinc-700 max-h-[400px] w-auto object-cover"
-              alt="Update attachment"
-            />
+            <PhotoCollage photos={getEntryPhotos(post.update)} />
           </div>
         )}
 

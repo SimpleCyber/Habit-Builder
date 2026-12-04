@@ -34,6 +34,7 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
+import { resolveAvatarUrl } from "@/lib/avatar-presets";
 import { toast } from "sonner";
 import {
   Tooltip,
@@ -58,6 +59,7 @@ export default function PublicProfilePage() {
   const [profile, setProfile] = useState<any>(null);
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [postsLoading, setPostsLoading] = useState(false);
   const [notFoundError, setNotFoundError] = useState(false);
   const [sentRequests, setSentRequests] = useState<Set<string>>(new Set());
 
@@ -65,11 +67,29 @@ export default function PublicProfilePage() {
 
   const load = useCallback(async () => {
     if (!username) return;
-    setLoading(true);
+    const decodedUsername = decodeURIComponent(username);
+    const cacheKey = `habitx_pub_profile_${decodedUsername.toLowerCase()}`;
+
+    let hasCached = false;
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed?.profile) {
+          setProfile(parsed.profile);
+          setPosts(parsed.posts || []);
+          setLoading(false);
+          hasCached = true;
+        }
+      }
+    } catch {}
+
+    if (!hasCached) {
+      setLoading(true);
+    }
     setNotFoundError(false);
 
     try {
-      const decodedUsername = decodeURIComponent(username);
       const userProfile = await findUserByUsername(decodedUsername);
 
       if (!userProfile) {
@@ -78,37 +98,50 @@ export default function PublicProfilePage() {
         return;
       }
 
+      // Render profile immediately without waiting for posts/friend queries
       setProfile(userProfile);
+      setLoading(false);
+      setPostsLoading(!hasCached);
 
-      // Fetch community posts in isolated try/catch so post failures don't 404 the user
-      try {
-        const userPosts = await getCommunityPostsByUser(userProfile.uid);
-        setPosts((userPosts as CommunityPost[]) || []);
-      } catch (postErr) {
-        console.warn("Could not load user community posts:", postErr);
-        setPosts([]);
-      }
+      const [userPosts, outgoing] = await Promise.all([
+        getCommunityPostsByUser(userProfile.uid).catch((postErr) => {
+          console.warn("Could not load user community posts:", postErr);
+          return [];
+        }),
+        user
+          ? getOutgoingRequests(user.uid).catch((reqErr) => {
+              console.warn("Could not load outgoing friend requests:", reqErr);
+              return [];
+            })
+          : Promise.resolve([]),
+      ]);
 
-      // Check friend requests if viewer is logged in
+      const resolvedPosts = (userPosts as CommunityPost[]) || [];
+      setPosts(resolvedPosts);
+      setPostsLoading(false);
+
       if (user) {
-        try {
-          const outgoing = await getOutgoingRequests(user.uid);
-          setSentRequests(
-            new Set(
-              outgoing
-                .filter((r) => r.status === "pending")
-                .map((r) => r.toUid),
-            ),
-          );
-        } catch (reqErr) {
-          console.warn("Could not load outgoing friend requests:", reqErr);
-        }
+        setSentRequests(
+          new Set(
+            outgoing
+              .filter((r: any) => r.status === "pending")
+              .map((r: any) => r.toUid),
+          ),
+        );
       }
+
+      try {
+        sessionStorage.setItem(
+          cacheKey,
+          JSON.stringify({ profile: userProfile, posts: resolvedPosts }),
+        );
+      } catch {}
     } catch (e) {
       console.error("Profile load error:", e);
-      setNotFoundError(true);
+      if (!hasCached) setNotFoundError(true);
     } finally {
       setLoading(false);
+      setPostsLoading(false);
     }
   }, [username, user]);
 
@@ -152,9 +185,19 @@ export default function PublicProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FDFCFB] dark:bg-[#080808] flex flex-col items-center justify-center p-6 text-center">
-        <Loader2 className="w-8 h-8 animate-spin text-orange-500 mb-4" />
-        <p className="text-sm text-muted-foreground animate-pulse">Loading @{username}...</p>
+      <div className="min-h-screen bg-[#FDFCFB] dark:bg-[#080808] p-4 sm:p-6 space-y-6 animate-pulse">
+        <div className="flex items-center gap-4">
+          <div className="w-20 h-20 rounded-full bg-muted shrink-0" />
+          <div className="flex-1 space-y-2.5">
+            <div className="h-5 w-40 rounded bg-muted" />
+            <div className="h-3.5 w-24 rounded bg-muted" />
+            <div className="h-3.5 w-3/4 rounded bg-muted" />
+          </div>
+        </div>
+        <div className="space-y-4">
+          <div className="h-36 rounded-2xl bg-muted" />
+          <div className="h-36 rounded-2xl bg-muted" />
+        </div>
       </div>
     );
   }
@@ -206,7 +249,7 @@ export default function PublicProfilePage() {
                     <div className="absolute -inset-1 bg-gradient-to-tr from-orange-500 via-pink-500 to-purple-500 rounded-3xl blur opacity-25 group-hover:opacity-40 transition duration-1000"></div>
                     <Avatar className="w-32 h-32 rounded-3xl border-4 border-white dark:border-[#111] relative z-10 shadow-xl">
                       <AvatarImage
-                        src={profile.photoURL}
+                        src={resolveAvatarUrl(profile.photoURL, profile.uid)}
                         alt={profile.name || profile.username || "Profile"}
                         className="object-cover"
                       />
@@ -306,18 +349,49 @@ export default function PublicProfilePage() {
           </div>
         </div>
 
-        {/* Posts Grid */}
-        <div className="max-w-2xl mx-auto divide-y divide-zinc-200 dark:divide-zinc-800">
-          {posts.length > 0 ? (
-            posts.map((post, i) => (
-              <CommunityPostCard
-                key={`${post.uid}-${post.task.id}-${post.update?.id || i}`}
-                post={post}
-                user={user}
-                sentRequests={sentRequests}
-                onFollowRequest={handleFollowRequest}
-              />
-            ))
+        {/* Posts Grid (Public/Incognito shows starting 3 posts) */}
+        <div className="max-w-4xl mx-auto divide-y divide-zinc-200 dark:divide-zinc-800 px-2 sm:px-4">
+          {postsLoading && posts.length === 0 ? (
+            <div className="divide-y divide-zinc-200 dark:divide-zinc-800 animate-pulse">
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <div key={idx} className="p-4 space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-muted" />
+                    <div className="space-y-1.5">
+                      <div className="h-4 w-28 rounded bg-muted" />
+                      <div className="h-3 w-20 rounded bg-muted" />
+                    </div>
+                  </div>
+                  <div className="h-4 w-full rounded bg-muted" />
+                  <div className="h-40 w-full rounded-2xl bg-muted" />
+                </div>
+              ))}
+            </div>
+          ) : posts.length > 0 ? (
+            <>
+              {(user ? posts : posts.slice(0, 3)).map((post, i) => (
+                <CommunityPostCard
+                  key={`${post.uid}-${post.task.id}-${post.update?.id || i}`}
+                  post={post}
+                  user={user}
+                  sentRequests={sentRequests}
+                  onFollowRequest={handleFollowRequest}
+                />
+              ))}
+              {!user && posts.length > 3 && (
+                <div className="p-6 text-center space-y-3">
+                  <p className="text-xs text-muted-foreground">
+                    Showing the latest 3 posts. Sign in to view all updates from @
+                    {profile.username}.
+                  </p>
+                  <Link href="/auth">
+                    <Button size="sm" className="rounded-full px-6">
+                      Sign In
+                    </Button>
+                  </Link>
+                </div>
+              )}
+            </>
           ) : (
             <div className="text-center py-16">
               <Ghost className="w-10 h-10 text-muted-foreground mx-auto mb-3 opacity-20" />

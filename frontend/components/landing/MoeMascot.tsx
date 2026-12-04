@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-export type MoeAction = "wave" | "check" | "run" | "celebrate";
+export type MascotAction = "wave" | "check" | "run" | "celebrate";
 
-const ACTIONS: MoeAction[] = ["wave", "check", "run", "celebrate"];
+const ACTIONS: MascotAction[] = ["wave", "check", "run", "celebrate"];
 
-const ACTION_BADGES: Record<MoeAction, string> = {
-  wave: "Hey builder!",
-  check: "Task Done ✓",
-  run: "Keep Moving!",
+const ACTION_BADGES: Record<MascotAction, string> = {
+  wave: "Ready to build!",
+  check: "Habit Done ✓",
+  run: "Keep the Streak!",
   celebrate: "+1 Streak 🔥",
 };
 
@@ -21,9 +21,9 @@ interface MoeMascotProps {
 }
 
 /**
- * Animated, articulated SVG mascot inspired by Moe.
- * Cycles through expressive habit-building actions (waving, checking off tasks,
- * running, and celebrating streaks) and responds to clicks.
+ * Custom-crafted animated HabitX mascot ("Sprout").
+ * Uses `transformBox: "view-box"` on all limb pivots with overlapping
+ * shoulder/hip sockets so arms and legs stay cleanly attached during every animation.
  */
 export function MoeMascot({
   className = "w-56 h-56",
@@ -45,40 +45,39 @@ export function MoeMascot({
     setActionIndex((prev) => (prev + 1) % ACTIONS.length);
   };
 
-  // Body motion variants per action
   const bodyAnimate =
     action === "celebrate"
-      ? { y: [0, -16, 0, -10, 0], rotate: [0, -3, 3, -2, 0] }
+      ? { y: [0, -14, 0, -8, 0], rotate: [0, -2.5, 2.5, -1.5, 0] }
       : action === "run"
-        ? { y: [0, -5, 0, -5, 0], rotate: [2, 6, 2, 6, 2] }
+        ? { y: [0, -5, 0, -5, 0], rotate: [2, 5, 2, 5, 2] }
         : action === "check"
-          ? { y: [0, -4, 0], rotate: [0, -2, 0] }
-          : { y: [0, -5, 0], rotate: [-1.5, 1.5, -1.5] };
+          ? { y: [0, -4, 0], rotate: [0, -1.5, 0] }
+          : { y: [0, -5, 0], rotate: [-1, 1, -1] };
 
   const bodyTransition =
     action === "run"
-      ? { duration: 0.7, repeat: Infinity, ease: "easeInOut" as const }
-      : { duration: 1.8, repeat: Infinity, ease: "easeInOut" as const };
+      ? { duration: 0.65, repeat: Infinity, ease: "easeInOut" as const }
+      : { duration: 1.9, repeat: Infinity, ease: "easeInOut" as const };
 
   return (
     <div
       onClick={handleTap}
-      className={`relative inline-flex flex-col items-center select-none ${
+      className={`relative flex flex-col items-center justify-center select-none ${
         interactive ? "cursor-pointer" : ""
       } ${className}`}
-      title={interactive ? "Click Moe to switch action" : undefined}
+      title={interactive ? "Tap to switch action" : undefined}
     >
       {/* Action status pill */}
       {showBadge && (
-        <div className="mb-1 h-7 flex items-center justify-center">
+        <div className="mb-2 h-7 flex items-center justify-center shrink-0">
           <AnimatePresence mode="wait">
             <motion.div
               key={action}
-              initial={{ opacity: 0, y: 6, scale: 0.9 }}
+              initial={{ opacity: 0, y: 6, scale: 0.92 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6, scale: 0.9 }}
-              transition={{ duration: 0.25 }}
-              className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold tracking-wide shadow-sm backdrop-blur-sm"
+              exit={{ opacity: 0, y: -6, scale: 0.92 }}
+              transition={{ duration: 0.22 }}
+              className="px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold tracking-wide shadow-sm backdrop-blur-sm whitespace-nowrap"
             >
               {ACTION_BADGES[action]}
             </motion.div>
@@ -87,256 +86,342 @@ export function MoeMascot({
       )}
 
       <svg
-        viewBox="0 0 240 250"
+        viewBox="0 0 240 240"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-full overflow-visible"
-        aria-label="Moe Mascot"
+        className="w-full flex-1 min-h-0 overflow-visible"
+        aria-label="HabitX Mascot"
       >
         <defs>
-          <linearGradient id="moeBodyGrad" x1="75" y1="30" x2="175" y2="200" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#6EE787" />
-            <stop offset="50%" stopColor="#45A958" />
-            <stop offset="100%" stopColor="#26733B" />
+          <linearGradient
+            id="mascotShell"
+            x1="60"
+            y1="38"
+            x2="180"
+            y2="195"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#6EE7B7" />
+            <stop offset="48%" stopColor="#22C55E" />
+            <stop offset="100%" stopColor="#15803D" />
           </linearGradient>
-          <linearGradient id="moeBellyGrad" x1="120" y1="90" x2="120" y2="190" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#9AF3A9" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#45A958" stopOpacity="0" />
+          <linearGradient
+            id="mascotVisor"
+            x1="120"
+            y1="72"
+            x2="120"
+            y2="132"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#0F172A" />
+            <stop offset="100%" stopColor="#020617" />
           </linearGradient>
-          <filter id="moeGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="8" stdDeviation="10" floodColor="#22c55e" floodOpacity="0.25" />
+          <linearGradient
+            id="leafGrad"
+            x1="115"
+            y1="14"
+            x2="145"
+            y2="46"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#A7F3D0" />
+            <stop offset="100%" stopColor="#10B981" />
+          </linearGradient>
+          <filter
+            id="mascotShadowGlow"
+            x="-20%"
+            y="-20%"
+            width="140%"
+            height="140%"
+          >
+            <feDropShadow
+              dx="0"
+              dy="8"
+              stdDeviation="10"
+              floodColor="#22C55E"
+              floodOpacity="0.28"
+            />
           </filter>
         </defs>
 
-        {/* Ground Shadow (reacts to jump) */}
+        {/* Ground Shadow */}
         <motion.ellipse
           cx="120"
-          cy="228"
-          rx="44"
+          cy="222"
+          rx="48"
           ry="8"
           fill="#000000"
           fillOpacity="0.45"
           animate={
             action === "celebrate"
-              ? { rx: [44, 30, 44, 34, 44], opacity: [0.45, 0.22, 0.45, 0.28, 0.45] }
-              : { rx: [44, 40, 44], opacity: [0.45, 0.35, 0.45] }
+              ? { rx: [48, 32, 48, 36, 48], opacity: [0.45, 0.2, 0.45, 0.25, 0.45] }
+              : { rx: [48, 42, 48], opacity: [0.45, 0.35, 0.45] }
           }
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+          transition={{ duration: 1.9, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* Floating Task / Celebration Props */}
+        {/* Floating Props */}
         {action === "check" && (
           <motion.g
-            initial={{ opacity: 0, scale: 0.7, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: [0, -6, 0] }}
+            initial={{ opacity: 0, scale: 0.75 }}
+            animate={{ opacity: 1, scale: 1, y: [0, -5, 0] }}
             transition={{ y: { duration: 1.4, repeat: Infinity } }}
           >
             <rect
-              x="166"
+              x="174"
               y="52"
-              width="48"
-              height="56"
-              rx="10"
-              fill="#111827"
+              width="44"
+              height="50"
+              rx="11"
+              fill="#0F172A"
               stroke="#4ADE80"
               strokeWidth="2.5"
             />
-            <path d="M178 72L186 80L202 64" stroke="#4ADE80" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-            <rect x="176" y="90" width="28" height="4" rx="2" fill="#374151" />
+            <path
+              d="M185 74L193 82L208 66"
+              stroke="#4ADE80"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <rect x="184" y="90" width="24" height="3.5" rx="1.75" fill="#334155" />
           </motion.g>
         )}
 
         {action === "celebrate" && (
           <g>
             <motion.circle
-              cx="48"
-              cy="60"
+              cx="42"
+              cy="64"
               r="5"
               fill="#FACC15"
-              animate={{ y: [-4, -18, -4], opacity: [0.4, 1, 0.4] }}
-              transition={{ duration: 1.2, repeat: Infinity }}
+              animate={{ y: [0, -14, 0], opacity: [0.4, 1, 0.4] }}
+              transition={{ duration: 1.1, repeat: Infinity }}
             />
             <motion.circle
-              cx="196"
-              cy="56"
+              cx="198"
+              cy="58"
               r="4.5"
               fill="#4ADE80"
-              animate={{ y: [-2, -16, -2], opacity: [0.4, 1, 0.4] }}
-              transition={{ duration: 1.1, repeat: Infinity, delay: 0.3 }}
+              animate={{ y: [0, -14, 0], opacity: [0.4, 1, 0.4] }}
+              transition={{ duration: 1.2, repeat: Infinity, delay: 0.25 }}
             />
             <motion.path
-              d="M190 92L194 84L198 92L206 96L198 100L194 108L190 100L182 96Z"
+              d="M192 94L195.5 86L199 94L207 97.5L199 101L195.5 109L192 101L184 97.5Z"
               fill="#FB923C"
-              animate={{ scale: [0.8, 1.15, 0.8], rotate: [0, 20, 0] }}
-              style={{ transformOrigin: "194px 96px" }}
-              transition={{ duration: 1.4, repeat: Infinity }}
+              animate={{ scale: [0.85, 1.2, 0.85] }}
+              style={{ transformBox: "view-box", transformOrigin: "195.5px 97.5px" }}
+              transition={{ duration: 1.3, repeat: Infinity }}
             />
           </g>
         )}
 
         {action === "run" && (
           <motion.g
-            animate={{ opacity: [0.2, 0.85, 0.2], x: [0, -8, 0] }}
-            transition={{ duration: 0.6, repeat: Infinity }}
+            animate={{ opacity: [0.25, 0.9, 0.25], x: [0, -8, 0] }}
+            transition={{ duration: 0.55, repeat: Infinity }}
           >
-            <line x1="26" y1="112" x2="48" y2="112" stroke="#4ADE80" strokeWidth="3" strokeLinecap="round" />
-            <line x1="18" y1="128" x2="44" y2="128" stroke="#4ADE80" strokeWidth="2.5" strokeLinecap="round" />
-            <line x1="30" y1="144" x2="50" y2="144" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" />
+            <line x1="22" y1="108" x2="44" y2="108" stroke="#4ADE80" strokeWidth="3" strokeLinecap="round" />
+            <line x1="16" y1="124" x2="40" y2="124" stroke="#4ADE80" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="26" y1="140" x2="46" y2="140" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" />
           </motion.g>
         )}
 
-        {/* Articulated Character Group */}
+        {/* Main Articulated Mascot Group */}
         <motion.g
           animate={bodyAnimate}
           transition={bodyTransition}
-          style={{ transformOrigin: "120px 180px" }}
-          filter="url(#moeGlow)"
+          style={{ transformBox: "view-box", transformOrigin: "120px 150px" }}
+          filter="url(#mascotShadowGlow)"
         >
-          {/* Left Leg + Sneaker */}
+          {/* Left Leg (pivots from hip 98, 178) */}
           <motion.g
             animate={
               action === "run"
-                ? { rotate: [-28, 26, -28] }
+                ? { rotate: [-24, 24, -24] }
                 : action === "celebrate"
-                  ? { rotate: [0, -14, 0] }
+                  ? { rotate: [0, -12, 0] }
                   : { rotate: 0 }
             }
-            transition={{ duration: action === "run" ? 0.55 : 1.2, repeat: Infinity, ease: "easeInOut" }}
-            style={{ transformOrigin: "98px 182px" }}
+            transition={{ duration: action === "run" ? 0.52 : 1.2, repeat: Infinity, ease: "easeInOut" }}
+            style={{ transformBox: "view-box", transformOrigin: "98px 176px" }}
           >
-            <rect x="90" y="176" width="16" height="34" rx="8" fill="#2E8544" />
-            <rect x="82" y="202" width="26" height="14" rx="7" fill="#F8FAFC" />
-            <rect x="82" y="211" width="26" height="5" rx="2.5" fill="#16A34A" />
+            <rect x="90" y="172" width="16" height="32" rx="8" fill="#166534" />
+            <rect x="81" y="196" width="27" height="14" rx="7" fill="#F8FAFC" />
+            <rect x="81" y="205" width="27" height="5" rx="2.5" fill="#22C55E" />
           </motion.g>
 
-          {/* Right Leg + Sneaker */}
+          {/* Right Leg (pivots from hip 142, 178) */}
           <motion.g
             animate={
               action === "run"
-                ? { rotate: [26, -28, 26] }
+                ? { rotate: [24, -24, 24] }
                 : action === "celebrate"
-                  ? { rotate: [0, 14, 0] }
+                  ? { rotate: [0, 12, 0] }
                   : { rotate: 0 }
             }
-            transition={{ duration: action === "run" ? 0.55 : 1.2, repeat: Infinity, ease: "easeInOut" }}
-            style={{ transformOrigin: "142px 182px" }}
+            transition={{ duration: action === "run" ? 0.52 : 1.2, repeat: Infinity, ease: "easeInOut" }}
+            style={{ transformBox: "view-box", transformOrigin: "142px 176px" }}
           >
-            <rect x="134" y="176" width="16" height="34" rx="8" fill="#2E8544" />
-            <rect x="132" y="202" width="26" height="14" rx="7" fill="#F8FAFC" />
-            <rect x="132" y="211" width="26" height="5" rx="2.5" fill="#16A34A" />
+            <rect x="134" y="172" width="16" height="32" rx="8" fill="#166534" />
+            <rect x="132" y="196" width="27" height="14" rx="7" fill="#F8FAFC" />
+            <rect x="132" y="205" width="27" height="5" rx="2.5" fill="#22C55E" />
           </motion.g>
 
-          {/* Left Arm + Hand */}
+          {/* Left Arm (anchored inside torso at 70, 132) */}
           <motion.g
             animate={
               action === "celebrate"
-                ? { rotate: [0, 130, 115, 130] }
+                ? { rotate: [25, 115, 95, 115] }
                 : action === "run"
                   ? { rotate: [35, -35, 35] }
-                  : { rotate: [0, 8, 0] }
+                  : { rotate: [-6, 8, -6] }
             }
-            transition={{ duration: action === "run" ? 0.55 : 1.5, repeat: Infinity, ease: "easeInOut" }}
-            style={{ transformOrigin: "74px 124px" }}
+            transition={{ duration: action === "run" ? 0.52 : 1.5, repeat: Infinity, ease: "easeInOut" }}
+            style={{ transformBox: "view-box", transformOrigin: "70px 132px" }}
           >
+            <circle cx="70" cy="132" r="9" fill="#15803D" />
             <path
-              d="M74 124C58 130 48 144 48 156"
-              stroke="#3B9A50"
+              d="M70 132C55 138 47 149 47 160"
+              stroke="#16A34A"
               strokeWidth="15"
               strokeLinecap="round"
             />
-            <circle cx="48" cy="158" r="9" fill="#5ED877" />
+            <circle cx="47" cy="161" r="9" fill="#4ADE80" />
           </motion.g>
 
-          {/* Torso / Main Character Body */}
+          {/* Right Arm (anchored inside torso at 170, 132) */}
+          <motion.g
+            animate={
+              action === "wave"
+                ? { rotate: [-15, -48, -12, -48, -15] }
+                : action === "celebrate"
+                  ? { rotate: [-25, -115, -95, -115] }
+                  : action === "check"
+                    ? { rotate: [-35, -48, -35] }
+                    : { rotate: [-35, 35, -35] }
+            }
+            transition={{ duration: action === "run" ? 0.52 : 1.4, repeat: Infinity, ease: "easeInOut" }}
+            style={{ transformBox: "view-box", transformOrigin: "170px 132px" }}
+          >
+            <circle cx="170" cy="132" r="9" fill="#15803D" />
+            <path
+              d="M170 132C185 126 193 114 195 102"
+              stroke="#22C55E"
+              strokeWidth="15"
+              strokeLinecap="round"
+            />
+            <circle cx="195" cy="100" r="9" fill="#6EE7B7" />
+          </motion.g>
+
+          {/* Sprout Antenna on Head */}
+          <motion.g
+            animate={{ rotate: [-6, 6, -6] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+            style={{ transformBox: "view-box", transformOrigin: "120px 54px" }}
+          >
+            <path
+              d="M120 56V36"
+              stroke="#16A34A"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M120 36C120 20 138 14 146 22C146 34 132 42 120 36Z"
+              fill="url(#leafGrad)"
+            />
+            <path
+              d="M120 38C116 26 102 22 96 28C98 38 110 42 120 38Z"
+              fill="#4ADE80"
+            />
+          </motion.g>
+
+          {/* Rounded Bot/Hero Torso */}
           <rect
-            x="66"
-            y="42"
-            width="108"
-            height="148"
-            rx="54"
-            fill="url(#moeBodyGrad)"
+            x="60"
+            y="52"
+            width="120"
+            height="134"
+            rx="48"
+            fill="url(#mascotShell)"
           />
-          {/* Soft Belly Highlight */}
-          <ellipse cx="120" cy="136" rx="34" ry="42" fill="url(#moeBellyGrad)" />
-          {/* Top Rim Highlight */}
+          {/* Top Gloss Highlight */}
           <path
-            d="M90 56C106 46 134 46 150 56"
-            stroke="#B9FBC0"
-            strokeOpacity="0.5"
+            d="M84 65C102 56 138 56 156 65"
+            stroke="#D1FAE5"
+            strokeOpacity="0.55"
             strokeWidth="5"
             strokeLinecap="round"
           />
 
-          {/* Right Arm + Hand (Waving / Checking / Celebrating) */}
-          <motion.g
-            animate={
-              action === "wave"
-                ? { rotate: [-25, -60, -25, -60, -25] }
-                : action === "celebrate"
-                  ? { rotate: [-110, -130, -110] }
-                  : action === "check"
-                    ? { rotate: [-45, -55, -45] }
-                    : { rotate: [-35, 35, -35] }
-            }
-            transition={{
-              duration: action === "run" ? 0.55 : 1.4,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            style={{ transformOrigin: "166px 124px" }}
-          >
-            <path
-              d="M166 124C182 118 192 104 194 90"
-              stroke="#45A958"
-              strokeWidth="15"
-              strokeLinecap="round"
-            />
-            <circle cx="194" cy="88" r="9.5" fill="#6EE787" />
-          </motion.g>
+          {/* Face Visor Screen */}
+          <rect
+            x="76"
+            y="72"
+            width="88"
+            height="58"
+            rx="24"
+            fill="url(#mascotVisor)"
+            stroke="#34D399"
+            strokeOpacity="0.35"
+            strokeWidth="2"
+          />
 
-          {/* Face: Rosy Cheeks */}
-          <ellipse cx="90" cy="108" rx="8" ry="4.5" fill="#FB7185" fillOpacity="0.45" />
-          <ellipse cx="150" cy="108" rx="8" ry="4.5" fill="#FB7185" fillOpacity="0.45" />
-
-          {/* Eyes (Expressive arcs on celebrate/wave, lively pupils on run/check) */}
+          {/* Glowing Expressive Eyes */}
           {action === "wave" || action === "celebrate" ? (
             <g>
               <path
-                d="M92 94C95 86 105 86 108 94"
-                stroke="#143D1F"
+                d="M93 99C96 90 106 90 109 99"
+                stroke="#4ADE80"
                 strokeWidth="5"
                 strokeLinecap="round"
               />
               <path
-                d="M132 94C135 86 145 86 148 94"
-                stroke="#143D1F"
+                d="M131 99C134 90 144 90 147 99"
+                stroke="#4ADE80"
                 strokeWidth="5"
                 strokeLinecap="round"
               />
             </g>
           ) : (
             <g>
-              <circle cx="100" cy="92" r="6.5" fill="#143D1F" />
-              <circle cx="102" cy="89.5" r="2.2" fill="#FFFFFF" />
-              <circle cx="140" cy="92" r="6.5" fill="#143D1F" />
-              <circle cx="142" cy="89.5" r="2.2" fill="#FFFFFF" />
+              <circle cx="101" cy="96" r="7" fill="#4ADE80" />
+              <circle cx="103.5" cy="93.5" r="2.5" fill="#FFFFFF" />
+              <circle cx="139" cy="96" r="7" fill="#4ADE80" />
+              <circle cx="141.5" cy="93.5" r="2.5" fill="#FFFFFF" />
             </g>
           )}
 
-          {/* Mouth */}
+          {/* Visor Smile */}
           {action === "celebrate" ? (
             <path
-              d="M108 106C111 118 129 118 132 106Z"
-              fill="#143D1F"
+              d="M108 109C111 120 129 120 132 109Z"
+              fill="#4ADE80"
             />
           ) : (
             <path
-              d="M110 107C114 115 126 115 130 107"
-              stroke="#143D1F"
-              strokeWidth="4.5"
+              d="M109 111C114 118 126 118 131 111"
+              stroke="#4ADE80"
+              strokeWidth="4"
               strokeLinecap="round"
             />
           )}
+
+          {/* Chest Contribution-Grid Badge */}
+          <g>
+            <rect
+              x="98"
+              y="142"
+              width="44"
+              height="26"
+              rx="9"
+              fill="#064E3B"
+              fillOpacity="0.55"
+            />
+            <rect x="106" y="149" width="7" height="7" rx="2" fill="#4ADE80" />
+            <rect x="116.5" y="149" width="7" height="7" rx="2" fill="#86EFAC" />
+            <rect x="127" y="149" width="7" height="7" rx="2" fill="#22C55E" />
+          </g>
         </motion.g>
       </svg>
     </div>

@@ -1,0 +1,30 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="120" height="120" rx="60" fill="#CCFBF1"/>
+  <circle cx="60" cy="60" r="56" fill="#99F6E4" fill-opacity="0.4"/>
+  <!-- Shoulders / Teal Hoodie -->
+  <path d="M22 120C24 94 40 84 60 84C80 84 96 94 98 120H22Z" fill="#0D9488"/>
+  <path d="M44 86L60 98L76 86" stroke="#115E59" stroke-width="3" stroke-linecap="round"/>
+  <!-- Neck -->
+  <rect x="51" y="72" width="18" height="16" rx="8" fill="#C68652"/>
+  <!-- Ears -->
+  <circle cx="34" cy="58" r="6" fill="#C68652"/>
+  <circle cx="86" cy="58" r="6" fill="#C68652"/>
+  <!-- Face -->
+  <rect x="36" y="28" width="48" height="54" rx="24" fill="#D69560"/>
+  <!-- Thick Dark Wavy Hair -->
+  <path d="M33 52C31 30 46 18 62 19C78 20 89 32 87 52C84 40 76 34 62 35C49 36 39 40 33 52Z" fill="#1E1B18"/>
+  <path d="M42 26C50 18 68 18 76 26" stroke="#37302A" stroke-width="3" stroke-linecap="round"/>
+  <!-- Eyebrows -->
+  <path d="M44 48C47 46 51 46 54 48" stroke="#1E1B18" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M66 48C69 46 73 46 76 48" stroke="#1E1B18" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Eyes -->
+  <circle cx="49" cy="55" r="3.5" fill="#1E1B18"/>
+  <circle cx="50" cy="54" r="1.2" fill="#FFFFFF"/>
+  <circle cx="71" cy="55" r="3.5" fill="#1E1B18"/>
+  <circle cx="72" cy="54" r="1.2" fill="#FFFFFF"/>
+  <!-- Nose -->
+  <path d="M60 54V62C60 63.5 62 64 63 63" stroke="#A86B3E" stroke-width="2" stroke-linecap="round"/>
+  <!-- Neat Beard + Toothy Grin -->
+  <path d="M38 62C39 76 48 82 60 82C72 82 81 76 82 62C78 68 72 70 60 70C48 70 42 68 38 62Z" fill="#1E1B18" fill-opacity="0.85"/>
+  <path d="M49 67H71C70 74 65 77 60 77C55 77 50 74 49 67Z" fill="#FFFFFF"/>
+</svg>

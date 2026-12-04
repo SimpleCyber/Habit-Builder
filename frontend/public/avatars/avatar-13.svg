@@ -1,0 +1,24 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg13" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+    <radialGradient id="face13" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg13)"/>
+  <circle cx="60" cy="60" r="40" fill="url(#face13)"/>
+  <!-- Silly Asymmetric Eyes -->
+  <circle cx="46" cy="49" r="9" fill="#FFFFFF"/>
+  <circle cx="48" cy="50" r="4.5" fill="#1E293B"/>
+  <circle cx="74" cy="51" r="7" fill="#FFFFFF"/>
+  <circle cx="72" cy="50" r="3.5" fill="#1E293B"/>
+  <!-- Wide Open Grin + Pink Tongue -->
+  <path d="M39 67H81C79 81 70 86 60 86C50 86 41 81 39 67Z" fill="#7C2D12"/>
+  <path d="M43 67H77V72C77 73 43 73 43 72V67Z" fill="#FFFFFF"/>
+  <path d="M52 76C52 72 68 72 68 76V84C68 90 52 90 52 84V76Z" fill="#FB7185"/>
+  <line x1="60" y1="76" x2="60" y2="85" stroke="#E11D48" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

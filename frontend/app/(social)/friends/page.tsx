@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Users, UserPlus, User, Loader } from "lucide-react";
+import { Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   respondToRequest,
@@ -16,6 +16,28 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+
+function FriendsSkeletonGrid() {
+  return (
+    <div className="divide-y divide-border md:divide-y-0 md:grid md:grid-cols-2 md:gap-4 md:p-4 animate-pulse">
+      {Array.from({ length: 4 }).map((_, i) => (
+        <div
+          key={i}
+          className="p-4 flex items-center justify-between md:rounded-2xl md:border md:border-border"
+        >
+          <div className="flex items-center gap-3 flex-1">
+            <div className="h-12 w-12 rounded-full bg-muted shrink-0" />
+            <div className="space-y-2 flex-1">
+              <div className="h-4 w-28 rounded bg-muted" />
+              <div className="h-3 w-20 rounded bg-muted" />
+            </div>
+          </div>
+          <div className="h-8 w-20 rounded-full bg-muted shrink-0" />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function FriendsPage() {
   const { user } = useAuth();
@@ -105,11 +127,8 @@ export default function FriendsPage() {
 
   return (
     <div className="flex flex-col h-full bg-background">
-      <div className="p-4  border-border sticky top-0 bg-background/80 backdrop-blur-md z-10 flex items-center justify-between">
+      <div className="p-4 border-b border-border sticky top-0 bg-background/80 backdrop-blur-md z-10 flex items-center justify-between">
         <h1 className="text-xl font-bold">Friends</h1>
-        {loading && (
-          <Loader className="w-4 h-4 animate-spin text-muted-foreground" />
-        )}
       </div>
 
       <Tabs defaultValue="following" className="flex-1 flex flex-col">
@@ -137,7 +156,9 @@ export default function FriendsPage() {
         <div className="flex-1 overflow-y-auto">
           {/* Following List */}
           <TabsContent value="following" className="m-0 focus-visible:ring-0">
-            {following.length > 0 ? (
+            {loading && following.length === 0 ? (
+              <FriendsSkeletonGrid />
+            ) : following.length > 0 ? (
               <div className="divide-y divide-border">
                 {following.map((f) => (
                   <div
@@ -196,7 +217,9 @@ export default function FriendsPage() {
 
           {/* Followers List */}
           <TabsContent value="followers" className="m-0 focus-visible:ring-0">
-            {followers.length > 0 ? (
+            {loading && followers.length === 0 ? (
+              <FriendsSkeletonGrid />
+            ) : followers.length > 0 ? (
               <div className="divide-y divide-border">
                 {followers.map((f) => (
                   <div
@@ -269,7 +292,9 @@ export default function FriendsPage() {
 
           {/* Connections List */}
           <TabsContent value="connections" className="m-0 focus-visible:ring-0">
-            {connections.length > 0 ? (
+            {loading && connections.length === 0 ? (
+              <FriendsSkeletonGrid />
+            ) : connections.length > 0 ? (
               <div className="divide-y divide-border">
                 {connections.map((f) => (
                   <div

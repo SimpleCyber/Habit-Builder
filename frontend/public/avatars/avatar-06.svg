@@ -1,0 +1,21 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="120" height="120" rx="60" fill="#F3E8FF"/>
+  <!-- Sleek Bob Cut Back -->
+  <path d="M28 52C28 28 42 18 60 18C78 18 92 28 92 52L90 82C84 86 36 86 30 82L28 52Z" fill="#18181B"/>
+  <!-- Lavender Sweater -->
+  <path d="M24 120C26 94 42 84 60 84C78 84 94 94 96 120H24Z" fill="#9333EA"/>
+  <!-- Neck -->
+  <rect x="52" y="72" width="16" height="16" rx="8" fill="#ECC7B0"/>
+  <!-- Face -->
+  <rect x="37" y="30" width="46" height="50" rx="23" fill="#F8D8C4"/>
+  <!-- Straight Bangs -->
+  <path d="M36 46C37 28 48 21 60 21C72 21 83 28 84 46C76 42 68 42 60 42C52 42 44 42 36 46Z" fill="#18181B"/>
+  <!-- Cute Happy Eyes -->
+  <path d="M44 55C46 50 52 50 54 55" stroke="#18181B" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M66 55C68 50 74 50 76 55" stroke="#18181B" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Rosy Cheeks -->
+  <ellipse cx="44" cy="61" rx="4.5" ry="2.4" fill="#F43F5E" fill-opacity="0.4"/>
+  <ellipse cx="76" cy="61" rx="4.5" ry="2.4" fill="#F43F5E" fill-opacity="0.4"/>
+  <!-- Cat-like cute smile -->
+  <path d="M53 67C56 71 60 69 60 67C60 69 64 71 67 67" stroke="#9F1239" stroke-width="2" stroke-linecap="round"/>
+</svg>

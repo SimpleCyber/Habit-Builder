@@ -261,7 +261,7 @@ export function RightSidebar() {
             <Button
               onClick={() =>
                 window.open(
-                  "https://flejet.vercel.app/integrate/habit-builder",
+                  "https://flejet.in/integrate/habit-builder",
                   "_blank",
                 )
               }
@@ -382,7 +382,7 @@ export function RightSidebar() {
             </div>
 
             <Link
-              href="https://flejet.vercel.app/dashboard/schedule-tweets"
+              href="https://flejet.in/dashboard/schedule-tweets"
               target="_blank"
               className="block p-3 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors hover:bg-primary/5 border-t border-border/30"
             >

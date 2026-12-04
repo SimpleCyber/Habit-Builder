@@ -1,0 +1,20 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="120" height="120" rx="60" fill="#E0F2FE"/>
+  <!-- Blonde Messy Bun -->
+  <circle cx="60" cy="18" r="13" fill="#FACC15"/>
+  <!-- Sky Blue Top -->
+  <path d="M24 120C26 94 42 84 60 84C78 84 94 94 96 120H24Z" fill="#0284C7"/>
+  <!-- Neck -->
+  <rect x="52" y="72" width="16" height="16" rx="8" fill="#E7B79A"/>
+  <!-- Face -->
+  <rect x="37" y="29" width="46" height="52" rx="23" fill="#F6CEB4"/>
+  <!-- Blonde Hair Swoop + Star Clip -->
+  <path d="M36 50C36 30 48 22 60 22C72 22 84 30 84 50C78 38 69 34 58 35C48 36 41 40 36 50Z" fill="#FDE047"/>
+  <path d="M74 34L76 38L80 39L77 42L78 46L74 44L70 46L71 42L68 39L72 38Z" fill="#EC4899"/>
+  <!-- Wink Eye + Open Eye -->
+  <circle cx="49" cy="54" r="3.4" fill="#1E293B"/>
+  <circle cx="50" cy="53" r="1.2" fill="#FFFFFF"/>
+  <path d="M66 54C68 50 74 50 76 54" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Cheeky Grin -->
+  <path d="M50 66H70C69 73 65 75 60 75C55 75 51 73 50 66Z" fill="#FFFFFF"/>
+</svg>

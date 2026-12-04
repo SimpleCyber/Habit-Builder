@@ -1,0 +1,24 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="120" height="120" rx="60" fill="#E0E7FF"/>
+  <!-- Indigo Streetwear -->
+  <path d="M22 120C24 94 40 84 60 84C80 84 96 94 98 120H22Z" fill="#4338CA"/>
+  <path d="M46 86C52 93 68 93 74 86" stroke="#818CF8" stroke-width="3" stroke-linecap="round"/>
+  <!-- Neck -->
+  <rect x="52" y="72" width="16" height="16" rx="8" fill="#E9C2A5"/>
+  <!-- Ears -->
+  <circle cx="35" cy="57" r="5.5" fill="#E9C2A5"/>
+  <circle cx="85" cy="57" r="5.5" fill="#E9C2A5"/>
+  <!-- Face -->
+  <rect x="37" y="29" width="46" height="52" rx="23" fill="#F5D0B5"/>
+  <!-- Messy Layered Dark Hair -->
+  <path d="M32 52C31 28 45 16 62 17C79 18 89 31 87 52C82 40 76 35 70 42C64 33 56 34 50 43C44 36 37 41 32 52Z" fill="#1E293B"/>
+  <!-- Glasses -->
+  <rect x="40" y="48" width="17" height="12" rx="4" stroke="#0F172A" stroke-width="2.2" fill="#FFFFFF" fill-opacity="0.15"/>
+  <rect x="63" y="48" width="17" height="12" rx="4" stroke="#0F172A" stroke-width="2.2" fill="#FFFFFF" fill-opacity="0.15"/>
+  <line x1="57" y1="53" x2="63" y2="53" stroke="#0F172A" stroke-width="2.2"/>
+  <!-- Eyes -->
+  <circle cx="48.5" cy="54" r="2.8" fill="#0F172A"/>
+  <circle cx="71.5" cy="54" r="2.8" fill="#0F172A"/>
+  <!-- Chill Smile -->
+  <path d="M52 67C56 72 64 72 68 67" stroke="#9A5B47" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

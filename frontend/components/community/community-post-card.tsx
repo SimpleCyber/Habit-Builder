@@ -11,6 +11,7 @@ import {
 import type { TaskHistoryEntry, Task } from "@/lib/types";
 import { useRouter } from "next/navigation";
 import { PhotoCollage, getEntryPhotos } from "@/components/ui/photo-collage";
+import { resolveAvatarUrl } from "@/lib/avatar-presets";
 
 // ---------------------------------------------------------
 // ✅ Shared Types & Helpers
@@ -217,7 +218,7 @@ export function CommunityPostCard({
           }}
         >
           <img
-            src={post.photoURL || "/placeholder.svg"}
+            src={resolveAvatarUrl(post.photoURL, post.uid)}
             loading="lazy"
             className="w-10 h-10 rounded-full object-cover hover:opacity-80 transition-opacity"
             alt={post.name || "User"}

@@ -1,0 +1,20 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg14" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <radialGradient id="face14" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg14)"/>
+  <circle cx="60" cy="60" r="40" fill="url(#face14)"/>
+  <!-- Glossy Cool Sunglasses -->
+  <path d="M26 46H94L91 53C89 61 81 64 73 64C65 64 62 58 60 54C58 58 55 64 47 64C39 64 31 61 29 53L26 46Z" fill="#09090B"/>
+  <path d="M35 49L44 60" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M68 49L77 60" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Confident Smirk -->
+  <path d="M46 73C54 79 68 77 75 69" stroke="#451A03" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -211,14 +211,19 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* --- Mobile Hero (Animated Moe Style) --- */}
-      <div className="sm:hidden flex-1 w-full flex flex-col px-6 pt-4 relative z-10">
+      {/* --- Mobile Hero --- */}
+      <div className="sm:hidden w-full flex-1 flex flex-col justify-between px-5 pt-2 pb-8 relative z-10 min-h-[82vh]">
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           className="relative z-20"
         >
-          <h1 className="text-[48px] font-[900] leading-[0.9] tracking-tighter uppercase mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 mb-3 text-xs font-semibold border rounded-full border-white/10 bg-white/5 backdrop-blur-sm text-gray-300">
+            <Users className="w-3.5 h-3.5 text-emerald-400" />
+            <span>10,000+ builders shipping daily</span>
+          </div>
+
+          <h1 className="text-[44px] font-[900] leading-[0.92] tracking-tighter uppercase mb-2">
             GO FOR <br />
             <span className="text-[#50A65C]">BETTER</span> <br />
             <span className="text-[#50A65C]">HABITS</span> <br />
@@ -246,30 +251,35 @@ export function HeroSection() {
           </svg>
         </motion.div>
 
-        {/* Animated SVG Mascot & Speech Bubble */}
-        <div className="flex-1 flex flex-col justify-end items-end pb-12 relative">
+        {/* Center/Bottom Animated Mascot & Speech Bubble CTA */}
+        <div className="flex flex-col items-center justify-center my-4 relative">
           <motion.div
-            initial={{ scale: 0.8, opacity: 0, y: 40 }}
+            initial={{ scale: 0.85, opacity: 0, y: 24 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            transition={{ delay: 0.25, type: "spring" }}
-            className="relative z-10 mr-[-10px] mb-[-16px]"
+            transition={{ delay: 0.2, type: "spring" }}
+            className="relative z-10"
           >
-            <MoeMascot className="w-60 h-60" />
+            <MoeMascot className="w-56 h-60" />
           </motion.div>
 
           {/* Speech Bubble / CTA */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="absolute left-0 bottom-28 z-20"
+            transition={{ delay: 0.45 }}
+            className="w-full mt-2 z-20"
           >
-            <Link href="/auth">
-              <div className="bg-[#F8FAED] text-black p-4 rounded-3xl rounded-bl-none shadow-xl border-2 border-black/5 transform -rotate-3 hover:rotate-0 transition-transform cursor-pointer group">
-                <p className="font-black italic text-sm leading-tight uppercase tracking-tight">
-                  IT&apos;S MORE FUN <br /> TOGETHER!
-                </p>
-                <div className="absolute top-1/2 -right-2 translate-x-full bg-green-500 text-white w-8 h-8 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg">
+            <Link href="/auth" className="block">
+              <div className="bg-[#F8FAED] text-black px-5 py-3.5 rounded-2xl shadow-xl border-2 border-black/5 flex items-center justify-between gap-3 active:scale-[0.98] transition-transform cursor-pointer group">
+                <div>
+                  <p className="font-black italic text-sm leading-tight uppercase tracking-tight">
+                    IT&apos;S MORE FUN TOGETHER!
+                  </p>
+                  <p className="text-[11px] font-semibold text-zinc-600">
+                    Claim your username &amp; start your streak
+                  </p>
+                </div>
+                <div className="bg-green-500 text-white w-9 h-9 rounded-full flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-md">
                   <ArrowRight className="w-5 h-5" />
                 </div>
               </div>
@@ -277,14 +287,24 @@ export function HeroSection() {
           </motion.div>
         </div>
 
-        {/* Floating accents */}
-        <motion.div
-          animate={{ y: [0, -8, 0], rotate: [12, 18, 12] }}
-          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-1/4 right-10 opacity-20"
-        >
-          <Users className="w-12 h-12 text-[#50A65C]" />
-        </motion.div>
+        {/* Mobile Live Stat Pills */}
+        <div className="flex items-center justify-center gap-6 pt-2 text-center border-t border-white/10">
+          <div>
+            <div className="text-lg font-bold text-white flex items-center justify-center gap-1">
+              2.4M <Flame className="w-4 h-4 text-orange-500 fill-orange-500" />
+            </div>
+            <div className="text-[10px] text-gray-500 uppercase tracking-widest">
+              Streaks Active
+            </div>
+          </div>
+          <div className="w-px h-7 bg-white/10" />
+          <div>
+            <div className="text-lg font-bold text-white">142</div>
+            <div className="text-[10px] text-gray-500 uppercase tracking-widest">
+              Countries
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Scroll indicator (Desktop only) */}

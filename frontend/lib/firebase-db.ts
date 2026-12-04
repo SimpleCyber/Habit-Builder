@@ -837,44 +837,51 @@ export async function removeFromCommunityIndex(
   await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
 }
 
+const usernameCache = new Map<string, { data: any; expiresAt: number }>();
+
 export async function findUserByUsername(username: string) {
   if (!username) return null;
   const clean = username.trim();
   const cleanLower = clean.toLowerCase();
 
+  const cached = usernameCache.get(cleanLower);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data;
+  }
+
   try {
-    // 1. Try exact username match
-    const q1 = query(collection(db, "users"), where("username", "==", clean));
-    const snap1 = await getDocs(q1);
+    // Run exact, lowercase, and registry lookups in parallel (1 round-trip instead of 4 sequential)
+    const [snap1, snap2, uSnap] = await Promise.all([
+      getDocs(query(collection(db, "users"), where("username", "==", clean))),
+      getDocs(
+        query(collection(db, "users"), where("usernameLower", "==", cleanLower)),
+      ),
+      getDoc(doc(db, "usernames", cleanLower)),
+    ]);
+
+    let found: any = null;
     if (!snap1.empty) {
       const docSnap = snap1.docs[0];
-      return { uid: docSnap.id, ...docSnap.data() };
-    }
-
-    // 2. Try lowercase username match (usernameLower)
-    const q2 = query(collection(db, "users"), where("usernameLower", "==", cleanLower));
-    const snap2 = await getDocs(q2);
-    if (!snap2.empty) {
+      found = { uid: docSnap.id, ...docSnap.data() };
+    } else if (!snap2.empty) {
       const docSnap = snap2.docs[0];
-      return { uid: docSnap.id, ...docSnap.data() };
-    }
-
-    // 3. Try lowercase username match (username)
-    const q3 = query(collection(db, "users"), where("username", "==", cleanLower));
-    const snap3 = await getDocs(q3);
-    if (!snap3.empty) {
-      const docSnap = snap3.docs[0];
-      return { uid: docSnap.id, ...docSnap.data() };
-    }
-
-    // 4. Try usernames registry collection
-    const uSnap = await getDoc(doc(db, "usernames", cleanLower));
-    if (uSnap.exists()) {
-      const uid = uSnap.data().uid;
-      const userSnap = await getDoc(doc(db, "users", uid));
-      if (userSnap.exists()) {
-        return { uid: userSnap.id, ...userSnap.data() };
+      found = { uid: docSnap.id, ...docSnap.data() };
+    } else if (uSnap.exists()) {
+      const uid = uSnap.data()?.uid;
+      if (uid) {
+        const userSnap = await getDoc(doc(db, "users", uid));
+        if (userSnap.exists()) {
+          found = { uid: userSnap.id, ...userSnap.data() };
+        }
       }
+    }
+
+    if (found) {
+      usernameCache.set(cleanLower, {
+        data: found,
+        expiresAt: Date.now() + PROFILE_CACHE_TTL_MS,
+      });
+      return found;
     }
   } catch (err) {
     console.error("Error in findUserByUsername:", err);
@@ -891,6 +898,7 @@ export async function getCommunityPostsByUser(uid: string) {
         collection(db, "communityIndex"),
         where("userId", "==", uid),
         orderBy("createdAt", "desc"),
+        limit(20),
       );
       snap = await getDocs(q);
     } catch {
@@ -898,6 +906,7 @@ export async function getCommunityPostsByUser(uid: string) {
       const fallbackQuery = query(
         collection(db, "communityIndex"),
         where("userId", "==", uid),
+        limit(20),
       );
       snap = await getDocs(fallbackQuery);
     }

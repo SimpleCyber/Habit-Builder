@@ -33,6 +33,7 @@ declare module "lucide-react" {
   export const Monitor: Icon;
   export const Palette: Icon;
   export const Camera: Icon;
+  export const Sparkles: Icon;
   export const Upload: Icon;
   export const Pencil: Icon;
   export const Mail: Icon;

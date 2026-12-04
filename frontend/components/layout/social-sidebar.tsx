@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/use-auth";
 import { useTasksContext } from "@/hooks/use-tasks-context";
+import { resolveAvatarUrl } from "@/lib/avatar-presets";
 import { auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
 import {
@@ -53,7 +54,7 @@ export function SocialSidebar({ onAddClick }: SocialSidebarProps) {
   const isForcedCollapsed = pathname === "/messages";
   const showAddButton =
     Boolean(onAddClick) &&
-    !pathname.startsWith("/community") &&
+    pathname === "/home" &&
     remainingTaskSlots > 0;
   const displayName = profile?.name || user?.displayName || "User";
   const handle =
@@ -182,7 +183,12 @@ export function SocialSidebar({ onAddClick }: SocialSidebarProps) {
             >
               <div className="flex items-center gap-3 overflow-hidden">
                 <Avatar className="w-9 h-9 shrink-0">
-                  <AvatarImage src={profile?.photoURL || user.photoURL || ""} />
+                  <AvatarImage
+                    src={resolveAvatarUrl(
+                      profile?.photoURL || user.photoURL,
+                      user.uid,
+                    )}
+                  />
                   <AvatarFallback>{displayName[0]?.toUpperCase()}</AvatarFallback>
                 </Avatar>
                 {!isForcedCollapsed && (

@@ -1,0 +1,26 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="120" height="120" rx="60" fill="#DCFCE7"/>
+  <!-- Emerald Jacket -->
+  <path d="M22 120C24 94 40 84 60 84C80 84 96 94 98 120H22Z" fill="#15803D"/>
+  <rect x="53" y="86" width="14" height="34" fill="#FFFFFF"/>
+  <!-- Neck -->
+  <rect x="51" y="72" width="18" height="16" rx="8" fill="#5D3522"/>
+  <!-- Ears -->
+  <circle cx="34" cy="57" r="5.5" fill="#5D3522"/>
+  <circle cx="86" cy="57" r="5.5" fill="#5D3522"/>
+  <!-- Face -->
+  <rect x="36" y="28" width="48" height="54" rx="24" fill="#6F412B"/>
+  <!-- Crisp Fade Haircut -->
+  <path d="M36 47C36 27 48 18 60 18C72 18 84 27 84 47C80 35 72 31 60 31C48 31 40 35 36 47Z" fill="#171717"/>
+  <!-- Gold Round Glasses -->
+  <circle cx="49" cy="54" r="8" stroke="#FBBF24" stroke-width="2.2" fill="#FFFFFF" fill-opacity="0.1"/>
+  <circle cx="71" cy="54" r="8" stroke="#FBBF24" stroke-width="2.2" fill="#FFFFFF" fill-opacity="0.1"/>
+  <line x1="57" y1="54" x2="63" y2="54" stroke="#FBBF24" stroke-width="2.2"/>
+  <!-- Eyes -->
+  <circle cx="49" cy="54" r="3" fill="#171717"/>
+  <circle cx="50" cy="53" r="1" fill="#FFFFFF"/>
+  <circle cx="71" cy="54" r="3" fill="#171717"/>
+  <circle cx="72" cy="53" r="1" fill="#FFFFFF"/>
+  <!-- Smirk with Teeth -->
+  <path d="M51 67C56 71 66 70 70 65" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

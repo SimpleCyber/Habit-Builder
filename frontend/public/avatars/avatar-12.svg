@@ -1,0 +1,23 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="120" height="120" rx="60" fill="#FAE8FF"/>
+  <!-- Dark Punk Jacket -->
+  <path d="M22 120C24 94 40 84 60 84C80 84 96 94 98 120H22Z" fill="#18181B"/>
+  <path d="M44 86L60 104L76 86" stroke="#D946EF" stroke-width="3" stroke-linecap="round"/>
+  <!-- Neck -->
+  <rect x="52" y="72" width="16" height="16" rx="8" fill="#8C583B"/>
+  <!-- Face -->
+  <rect x="36" y="29" width="48" height="52" rx="24" fill="#A16848"/>
+  <!-- Neon Pink/Purple Gen-Z Swoop Hair -->
+  <path d="M32 49C31 24 47 15 65 18C81 20 90 32 86 48C78 36 66 32 52 38C42 42 36 45 32 49Z" fill="#D946EF"/>
+  <path d="M44 26C56 18 72 20 82 32" stroke="#EC4899" stroke-width="4" stroke-linecap="round"/>
+  <!-- Cool Sunglasses -->
+  <rect x="39" y="47" width="19" height="12" rx="3" fill="#09090B"/>
+  <rect x="62" y="47" width="19" height="12" rx="3" fill="#09090B"/>
+  <line x1="58" y1="51" x2="62" y2="51" stroke="#09090B" stroke-width="2.5"/>
+  <line x1="42" y1="50" x2="48" y2="56" stroke="#F472B6" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="65" y1="50" x2="71" y2="56" stroke="#F472B6" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Nose Ring -->
+  <circle cx="64" cy="61" r="2.2" stroke="#FBBF24" stroke-width="1.5"/>
+  <!-- Edgy Smirk -->
+  <path d="M51 69C57 73 66 71 70 66" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+</svg>

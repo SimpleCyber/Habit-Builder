@@ -1,0 +1,26 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="120" height="120" rx="60" fill="#FEE2E2"/>
+  <!-- Burgundy Cardigan -->
+  <path d="M22 120C24 94 40 84 60 84C80 84 96 94 98 120H22Z" fill="#881337"/>
+  <path d="M50 86L60 112L70 86" fill="#F8FAFC"/>
+  <!-- Neck -->
+  <rect x="52" y="72" width="16" height="16" rx="8" fill="#E3B193"/>
+  <!-- Ears -->
+  <circle cx="34" cy="58" r="5.5" fill="#E3B193"/>
+  <circle cx="86" cy="58" r="5.5" fill="#E3B193"/>
+  <!-- Face -->
+  <rect x="36" y="29" width="48" height="52" rx="23" fill="#F0C4A8"/>
+  <!-- Silver Hair Sides -->
+  <path d="M33 52C32 34 40 24 48 25C44 34 41 42 33 52Z" fill="#CBD5E1"/>
+  <path d="M87 52C88 34 80 24 72 25C76 34 79 42 87 52Z" fill="#CBD5E1"/>
+  <!-- Reading Glasses -->
+  <circle cx="49" cy="54" r="8" stroke="#475569" stroke-width="2" fill="#FFFFFF" fill-opacity="0.2"/>
+  <circle cx="71" cy="54" r="8" stroke="#475569" stroke-width="2" fill="#FFFFFF" fill-opacity="0.2"/>
+  <line x1="57" y1="54" x2="63" y2="54" stroke="#475569" stroke-width="2"/>
+  <!-- Kind Eyes -->
+  <circle cx="49" cy="54" r="2.8" fill="#334155"/>
+  <circle cx="71" cy="54" r="2.8" fill="#334155"/>
+  <!-- Fluffy Silver Mustache & Smile -->
+  <path d="M44 66C48 61 56 62 60 65C64 62 72 61 76 66C71 70 64 69 60 67C56 69 49 70 44 66Z" fill="#E2E8F0"/>
+  <path d="M53 72C56 75 64 75 67 72" stroke="#9F1239" stroke-width="2" stroke-linecap="round"/>
+</svg>

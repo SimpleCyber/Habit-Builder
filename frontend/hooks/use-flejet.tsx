@@ -34,7 +34,7 @@ export function FlejetProvider({ children }: { children: React.ReactNode }) {
       const { workspaceId, apiKey, userId } = config;
       const params = new URLSearchParams({ workspaceId, apiKey, userId });
       const res = await fetch(
-        `https://flejet.vercel.app/api/external/info?${params.toString()}`,
+        `https://flejet.in/api/external/info?${params.toString()}`,
       );
       if (res.ok) {
         const data = await res.json();

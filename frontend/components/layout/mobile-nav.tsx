@@ -14,7 +14,7 @@ export function MobileNav({ onAddClick }: MobileNavProps) {
   const { remainingTaskSlots } = useTasksContext();
   const showAddButton =
     Boolean(onAddClick) &&
-    !pathname.startsWith("/community") &&
+    pathname === "/home" &&
     remainingTaskSlots > 0;
 
   const navItems = [

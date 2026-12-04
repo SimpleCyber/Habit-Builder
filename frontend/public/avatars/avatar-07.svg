@@ -1,0 +1,34 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="120" height="120" rx="60" fill="#FFEDD5"/>
+  <!-- Orange Tee -->
+  <path d="M22 120C24 94 40 84 60 84C80 84 96 94 98 120H22Z" fill="#EA580C"/>
+  <!-- Neck -->
+  <rect x="52" y="72" width="16" height="16" rx="8" fill="#E8B496"/>
+  <!-- Ears -->
+  <circle cx="34" cy="58" r="5.5" fill="#E8B496"/>
+  <circle cx="86" cy="58" r="5.5" fill="#E8B496"/>
+  <!-- Face -->
+  <rect x="36" y="30" width="48" height="51" rx="23" fill="#F4C7AC"/>
+  <!-- Curly Hair Peeking Out -->
+  <circle cx="40" cy="36" r="7" fill="#92400E"/>
+  <circle cx="48" cy="33" r="7" fill="#92400E"/>
+  <circle cx="60" cy="32" r="7" fill="#92400E"/>
+  <circle cx="72" cy="33" r="7" fill="#92400E"/>
+  <circle cx="80" cy="36" r="7" fill="#92400E"/>
+  <!-- Backwards Cap -->
+  <path d="M35 36C35 20 46 14 60 14C74 14 85 20 85 36H35Z" fill="#2563EB"/>
+  <rect x="74" y="29" width="20" height="7" rx="3.5" fill="#1D4ED8"/>
+  <!-- Freckles -->
+  <circle cx="44" cy="60" r="1" fill="#B45309"/>
+  <circle cx="47" cy="62" r="1" fill="#B45309"/>
+  <circle cx="73" cy="62" r="1" fill="#B45309"/>
+  <circle cx="76" cy="60" r="1" fill="#B45309"/>
+  <!-- Eyes -->
+  <circle cx="49" cy="53" r="3.5" fill="#1E293B"/>
+  <circle cx="50" cy="52" r="1.2" fill="#FFFFFF"/>
+  <circle cx="71" cy="53" r="3.5" fill="#1E293B"/>
+  <circle cx="72" cy="52" r="1.2" fill="#FFFFFF"/>
+  <!-- Goofy Big Toothy Grin -->
+  <path d="M46 65H74C73 75 66 78 60 78C54 78 47 75 46 65Z" fill="#FFFFFF"/>
+  <line x1="47" y1="70" x2="73" y2="70" stroke="#E2E8F0" stroke-width="1"/>
+</svg>

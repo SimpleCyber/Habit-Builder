@@ -1,0 +1,27 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="120" height="120" rx="60" fill="#ECFDF5"/>
+  <!-- Silver-Grey Bun -->
+  <circle cx="60" cy="18" r="13" fill="#CBD5E1"/>
+  <!-- Sage Cardigan -->
+  <path d="M24 120C26 94 42 84 60 84C78 84 94 94 96 120H24Z" fill="#059669"/>
+  <!-- Pearl Necklace -->
+  <circle cx="50" cy="89" r="2.5" fill="#FFFFFF"/>
+  <circle cx="55" cy="91" r="2.5" fill="#FFFFFF"/>
+  <circle cx="60" cy="92" r="2.5" fill="#FFFFFF"/>
+  <circle cx="65" cy="91" r="2.5" fill="#FFFFFF"/>
+  <circle cx="70" cy="89" r="2.5" fill="#FFFFFF"/>
+  <!-- Neck -->
+  <rect x="52" y="72" width="16" height="16" rx="8" fill="#E8C0A6"/>
+  <!-- Pearl Earrings -->
+  <circle cx="34" cy="62" r="3" fill="#FFFFFF"/>
+  <circle cx="86" cy="62" r="3" fill="#FFFFFF"/>
+  <!-- Face -->
+  <rect x="37" y="29" width="46" height="52" rx="23" fill="#F5D0B8"/>
+  <!-- Silver Hair -->
+  <path d="M36 48C37 30 48 22 60 22C72 22 83 30 84 48C77 37 68 33 60 32C52 33 43 37 36 48Z" fill="#E2E8F0"/>
+  <!-- Warm Crinkly Smile Eyes -->
+  <path d="M44 54C46 50 52 50 54 54" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M66 54C68 50 74 50 76 54" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Warm Smile -->
+  <path d="M51 67C55 73 65 73 69 67" stroke="#BE185D" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

@@ -28,8 +28,14 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { content, scheduledTime, imageUrl, imageBase64, flejetConfig } =
-      body;
+    const {
+      content,
+      scheduledTime,
+      imageUrl,
+      imageUrls,
+      imageBase64,
+      flejetConfig,
+    } = body;
 
     if (
       !flejetConfig ||
@@ -52,7 +58,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // 4. Validate image if provided
+    // 4. Validate image(s) if provided
     if (imageUrl && !validateImageUrl(imageUrl)) {
       return NextResponse.json(
         { success: false, error: "Invalid image URL provided" },
@@ -60,8 +66,21 @@ export async function POST(request: Request) {
       );
     }
 
+    const validatedImageUrls: string[] = Array.isArray(imageUrls)
+      ? imageUrls.filter((u): u is string => typeof u === "string" && Boolean(u))
+      : [];
+
+    for (const url of validatedImageUrls) {
+      if (!validateImageUrl(url)) {
+        return NextResponse.json(
+          { success: false, error: "Invalid image URL in imageUrls" },
+          { status: 400 },
+        );
+      }
+    }
+
     // Forward the request to Flejet External API
-    const flejetUrl = "https://flejet.vercel.app/api/external/schedule";
+    const flejetUrl = "https://flejet.in/api/external/schedule";
 
     const response = await fetch(flejetUrl, {
       method: "POST",
@@ -74,7 +93,10 @@ export async function POST(request: Request) {
         userId: String(flejetConfig.userId).trim(),
         content: sanitizedContent,
         scheduledTime,
-        imageUrl,
+        imageUrl: validatedImageUrls[0] || imageUrl || null,
+        ...(validatedImageUrls.length > 0
+          ? { imageUrls: validatedImageUrls }
+          : {}),
         imageBase64,
       }),
     });

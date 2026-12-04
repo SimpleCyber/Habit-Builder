@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import {
@@ -362,9 +363,6 @@ export default function MessagesPage() {
     }
   };
 
-  if (loading)
-    return <div className="p-8 text-center">Loading messages...</div>;
-
   return (
     <div className="flex h-screen overflow-hidden">
       {/* List Column - Hidden on mobile when chat is selected */}
@@ -386,8 +384,14 @@ export default function MessagesPage() {
           ) : (
             <>
               <h1 className="text-xl font-bold">Messages</h1>
-              <div className="flex gap-2">
-                <Settings className="w-5 h-5 cursor-pointer text-zinc-500 hover:text-foreground transition-colors" />
+              <div className="flex gap-2 items-center">
+                <Link
+                  href="/settings"
+                  title="Settings"
+                  className="p-1.5 rounded-full hover:bg-secondary text-zinc-500 hover:text-foreground transition-colors"
+                >
+                  <Settings className="w-5 h-5" />
+                </Link>
                 <PlusCircle
                   className="w-5 h-5 cursor-pointer text-zinc-500 hover:text-foreground transition-colors"
                   onClick={() => setIsStartingNewChat(true)}
@@ -439,6 +443,21 @@ export default function MessagesPage() {
                   </div>
                 ))
               )}
+            </div>
+          ) : loading && conversations.length === 0 ? (
+            <div className="divide-y divide-border/50 animate-pulse">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div key={idx} className="flex items-center gap-3 p-4">
+                  <div className="w-12 h-12 rounded-full bg-muted shrink-0" />
+                  <div className="flex-1 space-y-2 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="h-4 w-28 rounded bg-muted" />
+                      <div className="h-3 w-12 rounded bg-muted" />
+                    </div>
+                    <div className="h-3.5 w-3/4 rounded bg-muted" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : conversations.length === 0 ? (
             <div className="p-8 text-center text-zinc-500">

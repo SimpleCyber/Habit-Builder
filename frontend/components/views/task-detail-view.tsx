@@ -185,12 +185,20 @@ export function TaskDetailView({
 
     setIsSchedulingToX(true);
     try {
+      const photos = getEntryPhotos(todayEntry);
+      const streakDay = Math.max(
+        1,
+        task.streak || calculateCalendarStreak(localHistory),
+      );
+      const content = `${task.title} · Continuous Streak Day ${streakDay}\n\n${todayEntry.text}\n\n#HabitBuilder #Flejet`;
+
       const res = await fetch("/api/flejet/schedule", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          content: `${task.icon} ${task.title}: Day ${task.streak + 1} Done!\n\n"${todayEntry.text}"\n\n#HabitBuilder #Flejet`,
-          imageUrl: todayEntry.photo,
+          content,
+          imageUrl: photos[0] || null,
+          imageUrls: photos,
           flejetConfig: userData.flejetConfig,
         }),
       });
@@ -461,7 +469,8 @@ export function TaskDetailView({
             : "flex-1 overflow-y-auto px-4 sm:px-6 py-4 lg:py-6 pb-24 lg:pb-10 space-y-6 max-w-2xl mx-auto w-full"
         }
       >
-        {showHistory ? (
+        {/* Mobile/Tablet: History replaces body below header; Desktop (embedded): History stays in right side column */}
+        {showHistory && !embedded ? (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -488,23 +497,21 @@ export function TaskDetailView({
             />
           </div>
         ) : (
-          <>
-            <div className="mb-5">
+          <div
+            className={
+              embedded
+                ? "grid grid-cols-1 xl:grid-cols-12 gap-6 items-start"
+                : "space-y-6"
+            }
+          >
+            {/* Left Column (Task Summary + Check-in + Actions) */}
+            <div className={embedded ? "xl:col-span-6 space-y-6" : "space-y-6"}>
               <TaskCard task={task} history={localHistory} readOnly />
-            </div>
 
-            <div
-              className={
-                embedded
-                  ? "grid grid-cols-1 xl:grid-cols-2 gap-6"
-                  : "grid grid-cols-1 lg:grid-cols-2 gap-6"
-              }
-            >
-          <div className="space-y-6">
-            <div className="glass-effect rounded-2xl shadow-xl p-6">
-              <h3 className="text-xl font-bold mb-4">
-                {alreadyChecked ? "Today's Update" : "Update Today"}
-              </h3>
+              <div className="glass-effect rounded-2xl shadow-xl p-6">
+                <h3 className="text-xl font-bold mb-4">
+                  {alreadyChecked ? "Today's Update" : "Update Today"}
+                </h3>
 
               {formError && (
                 <p className="text-sm text-destructive mb-2">{formError}</p>
@@ -678,45 +685,75 @@ export function TaskDetailView({
                   </Button>
                 </>
               )}
-            </div>
-
-            <div className="glass-effect rounded-2xl shadow-xl p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-bold">This Month's Progress</h3>
-                <button
-                  onClick={() => setShowHistory(!showHistory)}
-                  className="p-2 rounded-full hover:bg-muted"
-                >
-                  {showHistory ? <X /> : <History />}
-                </button>
               </div>
-              <CalendarView history={localHistory} />
-            </div>
-          </div>
 
-          <div className="space-y-6">
-            <div className="glass-effect rounded-2xl shadow-xl p-6 space-y-3">
-              {onEdit && (
+              {/* Habit Actions (Left column on desktop) */}
+              <div className="glass-effect rounded-2xl shadow-xl p-6 space-y-3">
+                {onEdit && (
+                  <Button
+                    variant="outline"
+                    className="w-full flex items-center justify-center gap-2"
+                    onClick={onEdit}
+                  >
+                    <Settings className="w-4 h-4" />
+                    Edit Habit Details
+                  </Button>
+                )}
                 <Button
-                  variant="outline"
-                  className="w-full flex items-center justify-center gap-2"
-                  onClick={onEdit}
+                  variant="destructive"
+                  className="w-full"
+                  onClick={() => setConfirmDelete(true)}
                 >
-                  <Settings className="w-4 h-4" />
-                  Edit Habit Details
+                  Delete Habit
                 </Button>
+              </div>
+            </div>
+
+            {/* Right Column: Monthly Progress + Side History on Desktop */}
+            <div className={embedded ? "xl:col-span-6 space-y-6" : "space-y-6"}>
+              <div className="glass-effect rounded-2xl shadow-xl p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-xl font-bold">This Month's Progress</h3>
+                  <button
+                    onClick={() => setShowHistory(!showHistory)}
+                    className="p-2 rounded-full hover:bg-muted"
+                    title={showHistory ? "Hide History" : "Show History"}
+                  >
+                    {showHistory ? <X /> : <History />}
+                  </button>
+                </div>
+                <CalendarView history={localHistory} />
+              </div>
+
+              {embedded && showHistory && (
+                <div className="glass-effect rounded-2xl shadow-xl p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h3 className="text-xl font-bold">History</h3>
+                      <p className="text-xs text-muted-foreground">
+                        {localHistory.length} check-in
+                        {localHistory.length === 1 ? "" : "s"}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowHistory(false)}
+                      className="rounded-full gap-1"
+                    >
+                      <X className="w-4 h-4" />
+                      Close
+                    </Button>
+                  </div>
+                  <HistoryList
+                    history={localHistory}
+                    onEditEntry={handleEditHistoryEntry}
+                  />
+                </div>
               )}
-              <Button
-                variant="destructive"
-                className="w-full"
-                onClick={() => setConfirmDelete(true)}
-              >
-                Delete Habit
-              </Button>
             </div>
           </div>
-        </div>
-          </>
         )}
       </div>
 
